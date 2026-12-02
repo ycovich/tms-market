@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package market.customers.v1;
+
+option go_package = "market/contracts/gen/customers/v1;customersv1";
+
+service CustomerService {
+  rpc GetCustomer(GetCustomerRequest) returns (GetCustomerResponse);
+}
+
+message GetCustomerRequest { int64 customer_id = 1; }
+message GetCustomerResponse { Customer customer = 1; }
+message Customer { int64 id = 1; string name = 2; }

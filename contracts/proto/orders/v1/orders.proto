@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package market.orders.v1;
+
+option go_package = "market/contracts/gen/orders/v1;ordersv1";
+
+service OrderService {
+  rpc CreateOrder(CreateOrderRequest) returns (CreateOrderResponse);
+}
+
+message CreateOrderRequest { int64 customer_id = 1; string idempotency_key = 2; repeated OrderLine lines = 3; }
+message CreateOrderResponse { Order order = 1; }
+message Order { int64 id = 1; int64 customer_id = 2; string status = 3; int64 total = 4; repeated OrderLine lines = 5; }
+message OrderLine { int64 product_id = 1; int32 quantity = 2; int64 price = 3; }
