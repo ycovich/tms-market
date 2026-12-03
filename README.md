@@ -43,6 +43,8 @@ Services не импортируют код друг друга. Общими я
 | `Add backoffice gateway and service deployment` | внешний HTTP API переезжает в gateway, появляется Compose topology |
 | `Add stock reservation workflow` | distributed order использует additive migrations и reserve/confirm/release |
 | `Harden services and remove legacy runtime` | recovery, readiness, migration ledger, cleanup и final microservices-only HEAD |
+| `Polish configuration and money safety` | typed environment handling, checked totals и persistence mapping cleanup |
+| `Fix pending order persistence` | additive default migration и real PostgreSQL claim test |
 
 ```sh
 git log --reverse --oneline
@@ -73,7 +75,7 @@ Deployment запускает:
 - customers, products и orders gRPC services;
 - backoffice HTTP gateway.
 
-Internal gRPC ports доступны только внутри Docker network. Plaintext transport предназначен только для local teaching environment.
+Internal gRPC ports доступны только внутри Docker network. Plaintext transport и отсутствие authentication предназначены только для local teaching environment.
 
 ## HTTP API
 

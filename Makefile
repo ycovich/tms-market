@@ -7,10 +7,10 @@ test:
 	set -e; for module in $(MODULES); do (cd $$module && GOWORK=off go test ./...); done
 
 test-integration:
-	set -e; for module in shared services/products; do (cd $$module && GOWORK=off go test -tags=integration -count=1 ./...); done
+	set -e; for module in shared services/products services/orders; do (cd $$module && GOWORK=off go test -tags=integration -count=1 ./...); done
 
 build:
-	for service in customers products orders backoffice; do (cd services/$$service && GOWORK=off go build -trimpath -o ../../bin/$$service ./cmd/$$service); done
+	set -e; for service in customers products orders backoffice; do (cd services/$$service && GOWORK=off go build -trimpath -o ../../bin/$$service ./cmd/$$service); done
 
 services-up:
 	$(SERVICES_COMPOSE) up -d --wait --build

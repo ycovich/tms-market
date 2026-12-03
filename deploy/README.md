@@ -20,3 +20,5 @@ make services-down
 ```
 
 Compose запускает отдельные PostgreSQL databases для customers, products и orders, Redis, MongoDB, три gRPC services и backoffice HTTP gateway.
+
+Deployment предназначен только для local development: HTTP не требует authentication, internal gRPC использует plaintext transport, а наружу публикуется только loopback port backoffice.
