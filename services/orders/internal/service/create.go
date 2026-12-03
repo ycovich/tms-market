@@ -22,27 +22,32 @@ func (s *Service) Create(
 		return model.Order{}, err
 	}
 
-	order := model.Order{
-		CustomerID: customerID,
-		Key:        key,
-		Lines:      make([]model.Line, 0, len(requested)),
-	}
-	for _, request := range requested {
-		if request.ProductID <= 0 || request.Quantity <= 0 {
-			return model.Order{}, ErrInvalid
-		}
-
-		line, err := s.products.Sell(ctx, request.ProductID, request.Quantity)
-		if err != nil {
-			return model.Order{}, err
-		}
-
-		order.Lines = append(order.Lines, line)
-		order.Total += line.Price * int64(line.Quantity)
-	}
-	if err := s.repository.Create(ctx, &order); err != nil {
+	reservation, err := s.products.Reserve(ctx, key, requested)
+	if err != nil {
 		return model.Order{}, err
 	}
-
+	order := model.Order{
+		CustomerID:    customerID,
+		Key:           key,
+		ReservationID: reservation.ID,
+		Status:        "pending",
+		Lines:         reservation.Lines,
+	}
+	for _, line := range order.Lines {
+		order.Total += line.Price * int64(line.Quantity)
+	}
+	if err = s.repository.Create(ctx, &order); err != nil {
+		_ = s.products.Release(ctx, reservation.ID)
+		return model.Order{}, err
+	}
+	if err = s.products.Confirm(ctx, reservation.ID); err != nil {
+		_ = s.products.Release(ctx, reservation.ID)
+		_ = s.repository.SetStatus(ctx, order.ID, "cancelled")
+		return model.Order{}, err
+	}
+	if err = s.repository.SetStatus(ctx, order.ID, "created"); err != nil {
+		return model.Order{}, err
+	}
+	order.Status = "created"
 	return order, nil
 }

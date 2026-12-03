@@ -2,6 +2,7 @@ package test
 
 import (
 	"context"
+	"errors"
 
 	"market/services/products/internal/model"
 )
@@ -24,6 +25,22 @@ func (f *productsFake) ByID(context.Context, int64) (model.Product, error) {
 func (f *productsFake) Sell(_ context.Context, productID int64, quantity int) (model.Sale, error) {
 	f.sold = true
 	return model.Sale{ProductID: productID, Quantity: quantity, Price: 500, StockAfter: 2}, nil
+}
+
+func (f *productsFake) Reserve(context.Context, *model.Reservation) error {
+	return nil
+}
+
+func (f *productsFake) ReservationByKey(context.Context, string) (model.Reservation, error) {
+	return model.Reservation{}, errors.New("not found")
+}
+
+func (f *productsFake) Confirm(context.Context, string) error {
+	return nil
+}
+
+func (f *productsFake) Release(context.Context, string) ([]int64, error) {
+	return nil, nil
 }
 
 type reviewsFake struct{}

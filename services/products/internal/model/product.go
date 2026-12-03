@@ -13,3 +13,16 @@ type Sale struct {
 	Price      int64
 	StockAfter int
 }
+
+type ReservationLine struct {
+	ProductID int64
+	Quantity  int
+	Price     int64
+}
+
+type Reservation struct {
+	ID     string
+	Key    string
+	Status string
+	Lines  []ReservationLine
+}

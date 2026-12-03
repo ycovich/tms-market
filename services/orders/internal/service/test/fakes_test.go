@@ -18,6 +18,11 @@ func (f *repositoryFake) Create(_ context.Context, order *model.Order) error {
 	return nil
 }
 
+func (f *repositoryFake) SetStatus(_ context.Context, _ int64, status string) error {
+	f.created.Status = status
+	return nil
+}
+
 func (f *repositoryFake) ByID(context.Context, int64) (model.Order, error) {
 	return f.created, nil
 }
@@ -34,6 +39,18 @@ func (customersFake) Exists(context.Context, int64) error {
 
 type productsFake struct{}
 
-func (productsFake) Sell(_ context.Context, productID int64, quantity int) (model.Line, error) {
-	return model.Line{ProductID: productID, Quantity: quantity, Price: 500}, nil
+func (productsFake) Reserve(_ context.Context, _ string, lines []model.Line) (model.Reservation, error) {
+	reserved := append([]model.Line(nil), lines...)
+	for index := range reserved {
+		reserved[index].Price = 500
+	}
+	return model.Reservation{ID: "reservation-1", Lines: reserved}, nil
+}
+
+func (productsFake) Confirm(context.Context, string) error {
+	return nil
+}
+
+func (productsFake) Release(context.Context, string) error {
+	return nil
 }

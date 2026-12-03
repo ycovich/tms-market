@@ -738,10 +738,11 @@ func (x *StockLine) GetQuantity() int32 {
 }
 
 type ReserveStockRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Lines         []*StockLine           `protobuf:"bytes,1,rep,name=lines,proto3" json:"lines,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	IdempotencyKey string                 `protobuf:"bytes,1,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
+	Lines          []*StockLine           `protobuf:"bytes,2,rep,name=lines,proto3" json:"lines,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *ReserveStockRequest) Reset() {
@@ -772,6 +773,13 @@ func (x *ReserveStockRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use ReserveStockRequest.ProtoReflect.Descriptor instead.
 func (*ReserveStockRequest) Descriptor() ([]byte, []int) {
 	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *ReserveStockRequest) GetIdempotencyKey() string {
+	if x != nil {
+		return x.IdempotencyKey
+	}
+	return ""
 }
 
 func (x *ReserveStockRequest) GetLines() []*StockLine {
@@ -1154,9 +1162,10 @@ const file_proto_products_v1_products_proto_rawDesc = "" +
 	"\tStockLine\x12\x1d\n" +
 	"\n" +
 	"product_id\x18\x01 \x01(\x03R\tproductId\x12\x1a\n" +
-	"\bquantity\x18\x02 \x01(\x05R\bquantity\"J\n" +
-	"\x13ReserveStockRequest\x123\n" +
-	"\x05lines\x18\x01 \x03(\v2\x1d.market.products.v1.StockLineR\x05lines\"Y\n" +
+	"\bquantity\x18\x02 \x01(\x05R\bquantity\"s\n" +
+	"\x13ReserveStockRequest\x12'\n" +
+	"\x0fidempotency_key\x18\x01 \x01(\tR\x0eidempotencyKey\x123\n" +
+	"\x05lines\x18\x02 \x03(\v2\x1d.market.products.v1.StockLineR\x05lines\"Y\n" +
 	"\x14ReserveStockResponse\x12A\n" +
 	"\vreservation\x18\x01 \x01(\v2\x1f.market.products.v1.ReservationR\vreservation\"B\n" +
 	"\x19ConfirmReservationRequest\x12%\n" +

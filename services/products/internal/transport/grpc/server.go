@@ -19,6 +19,9 @@ type Products interface {
 	Sell(context.Context, int64, int) (model.Sale, error)
 	AddReview(context.Context, int64, string, int, string) (model.Review, error)
 	Reviews(context.Context, int64) ([]model.Review, error)
+	Reserve(context.Context, string, []model.ReservationLine) (model.Reservation, error)
+	Confirm(context.Context, string) error
+	Release(context.Context, string) error
 }
 type Server struct {
 	productsv1.UnimplementedProductServiceServer
@@ -80,4 +83,42 @@ func mapError(err error) error {
 	default:
 		return status.Error(codes.Internal, "internal error")
 	}
+}
+
+func (s *Server) ReserveStock(ctx context.Context, request *productsv1.ReserveStockRequest) (*productsv1.ReserveStockResponse, error) {
+	lines := make([]model.ReservationLine, 0, len(request.GetLines()))
+	for _, line := range request.GetLines() {
+		lines = append(lines, model.ReservationLine{ProductID: line.GetProductId(), Quantity: int(line.GetQuantity())})
+	}
+	reservation, err := s.products.Reserve(ctx, request.GetIdempotencyKey(), lines)
+	if err != nil {
+		return nil, mapError(err)
+	}
+	return &productsv1.ReserveStockResponse{Reservation: reservationResponse(reservation)}, nil
+}
+
+func (s *Server) ConfirmReservation(ctx context.Context, request *productsv1.ConfirmReservationRequest) (*productsv1.ConfirmReservationResponse, error) {
+	if err := s.products.Confirm(ctx, request.GetReservationId()); err != nil {
+		return nil, mapError(err)
+	}
+	return &productsv1.ConfirmReservationResponse{}, nil
+}
+
+func (s *Server) ReleaseReservation(ctx context.Context, request *productsv1.ReleaseReservationRequest) (*productsv1.ReleaseReservationResponse, error) {
+	if err := s.products.Release(ctx, request.GetReservationId()); err != nil {
+		return nil, mapError(err)
+	}
+	return &productsv1.ReleaseReservationResponse{}, nil
+}
+
+func reservationResponse(reservation model.Reservation) *productsv1.Reservation {
+	response := &productsv1.Reservation{Id: reservation.ID}
+	for _, line := range reservation.Lines {
+		response.Lines = append(response.Lines, &productsv1.ReservationLine{
+			ProductId: line.ProductID,
+			Quantity:  int32(line.Quantity),
+			Price:     line.Price,
+		})
+	}
+	return response
 }

@@ -28,7 +28,7 @@ message ListReviewsRequest { int64 product_id = 1; }
 message ListReviewsResponse { repeated Review reviews = 1; }
 message Review { string id = 1; int64 product_id = 2; string author = 3; int32 rating = 4; string comment = 5; string created_at = 6; }
 message StockLine { int64 product_id = 1; int32 quantity = 2; }
-message ReserveStockRequest { repeated StockLine lines = 1; }
+message ReserveStockRequest { string idempotency_key = 1; repeated StockLine lines = 2; }
 message ReserveStockResponse { Reservation reservation = 1; }
 message ConfirmReservationRequest { string reservation_id = 1; }
 message ConfirmReservationResponse {}

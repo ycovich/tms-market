@@ -13,6 +13,10 @@ type Products interface {
 	Create(ctx context.Context, product *model.Product) error
 	ByID(ctx context.Context, productID int64) (model.Product, error)
 	Sell(ctx context.Context, productID int64, quantity int) (model.Sale, error)
+	Reserve(ctx context.Context, reservation *model.Reservation) error
+	ReservationByKey(ctx context.Context, key string) (model.Reservation, error)
+	Confirm(ctx context.Context, reservationID string) error
+	Release(ctx context.Context, reservationID string) ([]int64, error)
 }
 
 type Reviews interface {

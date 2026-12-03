@@ -10,7 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestCreateCopiesSalePrice(t *testing.T) {
+func TestCreateUsesReservationPrices(t *testing.T) {
 	repository := &repositoryFake{}
 	service := orderservice.New(repository, customersFake{}, productsFake{})
 
@@ -18,6 +18,6 @@ func TestCreateCopiesSalePrice(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, int64(1000), order.Total)
-	assert.Equal(t, int64(500), order.Lines[0].Price)
-	assert.Equal(t, int64(10), order.ID)
+	assert.Equal(t, "created", order.Status)
+	assert.Equal(t, "reservation-1", order.ReservationID)
 }

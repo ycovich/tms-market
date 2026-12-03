@@ -11,6 +11,7 @@ var ErrInvalid = errors.New("invalid order")
 
 type Repository interface {
 	Create(ctx context.Context, order *model.Order) error
+	SetStatus(ctx context.Context, orderID int64, status string) error
 	ByID(ctx context.Context, orderID int64) (model.Order, error)
 	ByKey(ctx context.Context, key string) (model.Order, error)
 }
@@ -20,7 +21,9 @@ type Customers interface {
 }
 
 type Products interface {
-	Sell(ctx context.Context, productID int64, quantity int) (model.Line, error)
+	Reserve(ctx context.Context, key string, lines []model.Line) (model.Reservation, error)
+	Confirm(ctx context.Context, reservationID string) error
+	Release(ctx context.Context, reservationID string) error
 }
 
 type Service struct {

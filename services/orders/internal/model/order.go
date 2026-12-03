@@ -5,10 +5,18 @@ type Line struct {
 	Quantity  int
 	Price     int64
 }
+
+type Reservation struct {
+	ID    string
+	Lines []Line
+}
+
 type Order struct {
-	ID         int64
-	CustomerID int64
-	Key        string
-	Total      int64
-	Lines      []Line
+	ID            int64
+	CustomerID    int64
+	Key           string
+	Status        string
+	ReservationID string
+	Total         int64
+	Lines         []Line
 }
