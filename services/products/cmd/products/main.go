@@ -15,6 +15,7 @@ import (
 	"market/services/products/internal/repository"
 	"market/services/products/internal/service"
 	productgrpc "market/services/products/internal/transport/grpc"
+	"market/shared/env"
 	"market/shared/grpchealth"
 	"market/shared/logger"
 	"market/shared/migration"
@@ -31,7 +32,7 @@ func main() {
 	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 		defer cancel()
-		if err := grpchealth.Check(ctx, grpchealth.Loopback(envOr("PRODUCTS_GRPC_ADDR", ":9092"))); err != nil {
+		if err := grpchealth.Check(ctx, grpchealth.Loopback(env.String("PRODUCTS_GRPC_ADDR", ":9092"))); err != nil {
 			os.Exit(1)
 		}
 		return
@@ -48,7 +49,11 @@ func run(log *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	pool, err := postgres.Connect(ctx, requiredEnv("PRODUCTS_DB_URL"))
+	databaseURL, err := env.Required("PRODUCTS_DB_URL")
+	if err != nil {
+		return err
+	}
+	pool, err := postgres.Connect(ctx, databaseURL)
 	if err != nil {
 		return err
 	}
@@ -65,13 +70,17 @@ func run(log *slog.Logger) error {
 		defer redisClient.Close()
 	}
 
-	mongoClient, err := mongo.Connect(options.Client().ApplyURI(requiredEnv("PRODUCTS_MONGO_URL")))
+	mongoURL, err := env.Required("PRODUCTS_MONGO_URL")
+	if err != nil {
+		return err
+	}
+	mongoClient, err := mongo.Connect(options.Client().ApplyURI(mongoURL))
 	if err != nil {
 		return err
 	}
 	defer mongoClient.Disconnect(context.Background())
 
-	reviews := repository.NewMongoReviews(mongoClient.Database(envOr("PRODUCTS_MONGO_DATABASE", "market")))
+	reviews := repository.NewMongoReviews(mongoClient.Database(env.String("PRODUCTS_MONGO_DATABASE", "market")))
 	if err = reviews.EnsureIndexes(ctx); err != nil {
 		return err
 	}
@@ -82,7 +91,7 @@ func run(log *slog.Logger) error {
 	)
 	go releaseExpiredReservations(ctx, log, products)
 
-	listener, err := net.Listen("tcp", envOr("PRODUCTS_GRPC_ADDR", ":9092"))
+	listener, err := net.Listen("tcp", env.String("PRODUCTS_GRPC_ADDR", ":9092"))
 	if err != nil {
 		return err
 	}
@@ -126,26 +135,11 @@ func connectRedis(ctx context.Context, url string, log *slog.Logger) (*redis.Cli
 }
 
 func cacheTTL() time.Duration {
-	ttl, err := time.ParseDuration(envOr("PRODUCTS_CACHE_TTL", "1m"))
+	ttl, err := time.ParseDuration(env.String("PRODUCTS_CACHE_TTL", "1m"))
 	if err != nil || ttl <= 0 {
 		return time.Minute
 	}
 	return ttl
-}
-
-func requiredEnv(name string) string {
-	value := os.Getenv(name)
-	if value == "" {
-		panic(name + " is required")
-	}
-	return value
-}
-
-func envOr(name, fallback string) string {
-	if value := os.Getenv(name); value != "" {
-		return value
-	}
-	return fallback
 }
 
 func releaseExpiredReservations(ctx context.Context, log *slog.Logger, products *service.Service) {
@@ -164,7 +158,7 @@ func releaseExpiredReservations(ctx context.Context, log *slog.Logger, products 
 }
 
 func cleanupInterval() time.Duration {
-	interval, err := time.ParseDuration(envOr("PRODUCTS_RESERVATION_CLEANUP_INTERVAL", "1m"))
+	interval, err := time.ParseDuration(env.String("PRODUCTS_RESERVATION_CLEANUP_INTERVAL", "1m"))
 	if err != nil || interval <= 0 {
 		return time.Minute
 	}

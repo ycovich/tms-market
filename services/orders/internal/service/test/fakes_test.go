@@ -3,6 +3,7 @@ package test
 import (
 	"context"
 	"errors"
+	"math"
 
 	"market/services/orders/internal/model"
 )
@@ -81,4 +82,16 @@ func (f *expiredProductsFake) Confirm(context.Context, string) error {
 	default:
 		return nil
 	}
+}
+
+type expensiveProductsFake struct{}
+
+func (expensiveProductsFake) Reserve(_ context.Context, _ string, lines []model.Line) (model.Reservation, error) {
+	reserved := append([]model.Line(nil), lines...)
+	reserved[0].Price = math.MaxInt64
+	return model.Reservation{ID: "reservation-1", Lines: reserved}, nil
+}
+
+func (expensiveProductsFake) Confirm(context.Context, string) error {
+	return nil
 }

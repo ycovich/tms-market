@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"math"
 
 	"market/services/orders/internal/model"
 )
@@ -43,13 +44,21 @@ func New(repository Repository, customers Customers, products Products) *Service
 	return &Service{repository: repository, customers: customers, products: products}
 }
 
-func applyReservation(order *model.Order, reservation model.Reservation) {
+func applyReservation(order *model.Order, reservation model.Reservation) error {
 	order.ReservationID = reservation.ID
 	order.Lines = reservation.Lines
 	order.Total = 0
 	for _, line := range order.Lines {
-		order.Total += line.Price * int64(line.Quantity)
+		if line.Price <= 0 || line.Quantity <= 0 || line.Price > math.MaxInt64/int64(line.Quantity) {
+			return ErrInvalid
+		}
+		lineTotal := line.Price * int64(line.Quantity)
+		if order.Total > math.MaxInt64-lineTotal {
+			return ErrInvalid
+		}
+		order.Total += lineTotal
 	}
+	return nil
 }
 
 func requestHash(customerID int64, lines []model.Line) string {

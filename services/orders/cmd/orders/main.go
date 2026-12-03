@@ -17,6 +17,7 @@ import (
 	"market/services/orders/internal/repository"
 	"market/services/orders/internal/service"
 	ordergrpc "market/services/orders/internal/transport/grpc"
+	"market/shared/env"
 	"market/shared/grpchealth"
 	"market/shared/logger"
 	"market/shared/migration"
@@ -30,7 +31,7 @@ func main() {
 	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 		defer cancel()
-		if err := grpchealth.Check(ctx, grpchealth.Loopback(envOr("ORDERS_GRPC_ADDR", ":9093"))); err != nil {
+		if err := grpchealth.Check(ctx, grpchealth.Loopback(env.String("ORDERS_GRPC_ADDR", ":9093"))); err != nil {
 			os.Exit(1)
 		}
 		return
@@ -47,7 +48,11 @@ func run(log *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	pool, err := postgres.Connect(ctx, requiredEnv("ORDERS_DB_URL"))
+	databaseURL, err := env.Required("ORDERS_DB_URL")
+	if err != nil {
+		return err
+	}
+	pool, err := postgres.Connect(ctx, databaseURL)
 	if err != nil {
 		return err
 	}
@@ -56,8 +61,14 @@ func run(log *slog.Logger) error {
 		return err
 	}
 
-	customerAddress := requiredEnv("CUSTOMERS_GRPC_URL")
-	productAddress := requiredEnv("PRODUCTS_GRPC_URL")
+	customerAddress, err := env.Required("CUSTOMERS_GRPC_URL")
+	if err != nil {
+		return err
+	}
+	productAddress, err := env.Required("PRODUCTS_GRPC_URL")
+	if err != nil {
+		return err
+	}
 	customersConnection, err := grpcserver.NewClient(customerAddress, grpcserver.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
 		return err
@@ -75,7 +86,7 @@ func run(log *slog.Logger) error {
 		client.NewProducts(productsv1.NewProductServiceClient(productsConnection)),
 	)
 
-	listener, err := net.Listen("tcp", envOr("ORDERS_GRPC_ADDR", ":9093"))
+	listener, err := net.Listen("tcp", env.String("ORDERS_GRPC_ADDR", ":9093"))
 	if err != nil {
 		return err
 	}
@@ -99,19 +110,4 @@ func run(log *slog.Logger) error {
 
 	log.Info("orders listening", "addr", listener.Addr().String())
 	return server.Serve(listener)
-}
-
-func requiredEnv(name string) string {
-	value := os.Getenv(name)
-	if value == "" {
-		panic(name + " is required")
-	}
-	return value
-}
-
-func envOr(name, fallback string) string {
-	if value := os.Getenv(name); value != "" {
-		return value
-	}
-	return fallback
 }

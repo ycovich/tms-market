@@ -13,6 +13,7 @@ import (
 
 	"market/services/backoffice/internal/client"
 	"market/services/backoffice/internal/transport"
+	"market/shared/env"
 	"market/shared/grpchealth"
 	"market/shared/logger"
 
@@ -22,7 +23,7 @@ import (
 
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
-		if err := checkHTTP(envOr("BACKOFFICE_HTTP_ADDR", ":8081")); err != nil {
+		if err := checkHTTP(env.String("BACKOFFICE_HTTP_ADDR", ":8081")); err != nil {
 			os.Exit(1)
 		}
 		return
@@ -39,9 +40,18 @@ func run(log *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	customerAddress := requiredEnv("CUSTOMERS_GRPC_URL")
-	productAddress := requiredEnv("PRODUCTS_GRPC_URL")
-	orderAddress := requiredEnv("ORDERS_GRPC_URL")
+	customerAddress, err := env.Required("CUSTOMERS_GRPC_URL")
+	if err != nil {
+		return err
+	}
+	productAddress, err := env.Required("PRODUCTS_GRPC_URL")
+	if err != nil {
+		return err
+	}
+	orderAddress, err := env.Required("ORDERS_GRPC_URL")
+	if err != nil {
+		return err
+	}
 
 	customers, err := connect(customerAddress)
 	if err != nil {
@@ -69,7 +79,7 @@ func run(log *slog.Logger) error {
 	}
 
 	server := &http.Server{
-		Addr: envOr("BACKOFFICE_HTTP_ADDR", ":8081"),
+		Addr: env.String("BACKOFFICE_HTTP_ADDR", ":8081"),
 		Handler: transport.New(
 			client.NewCustomers(customers),
 			client.NewProducts(products),
@@ -114,19 +124,4 @@ func checkHTTP(address string) error {
 		return errors.New("backoffice is not ready")
 	}
 	return nil
-}
-
-func requiredEnv(name string) string {
-	value := os.Getenv(name)
-	if value == "" {
-		panic(name + " is required")
-	}
-	return value
-}
-
-func envOr(name, fallback string) string {
-	if value := os.Getenv(name); value != "" {
-		return value
-	}
-	return fallback
 }

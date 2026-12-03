@@ -14,6 +14,7 @@ import (
 	"market/services/customers/internal/repository"
 	"market/services/customers/internal/service"
 	customergrpc "market/services/customers/internal/transport/grpc"
+	"market/shared/env"
 	"market/shared/grpchealth"
 	"market/shared/logger"
 	"market/shared/migration"
@@ -26,7 +27,7 @@ func main() {
 	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 		defer cancel()
-		if err := grpchealth.Check(ctx, grpchealth.Loopback(envOr("CUSTOMERS_GRPC_ADDR", ":9091"))); err != nil {
+		if err := grpchealth.Check(ctx, grpchealth.Loopback(env.String("CUSTOMERS_GRPC_ADDR", ":9091"))); err != nil {
 			os.Exit(1)
 		}
 		return
@@ -43,7 +44,11 @@ func run(log *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	pool, err := postgres.Connect(ctx, requiredEnv("CUSTOMERS_DB_URL"))
+	databaseURL, err := env.Required("CUSTOMERS_DB_URL")
+	if err != nil {
+		return err
+	}
+	pool, err := postgres.Connect(ctx, databaseURL)
 	if err != nil {
 		return err
 	}
@@ -53,7 +58,7 @@ func run(log *slog.Logger) error {
 		return err
 	}
 
-	listener, err := net.Listen("tcp", envOr("CUSTOMERS_GRPC_ADDR", ":9091"))
+	listener, err := net.Listen("tcp", env.String("CUSTOMERS_GRPC_ADDR", ":9091"))
 	if err != nil {
 		return err
 	}
@@ -70,19 +75,4 @@ func run(log *slog.Logger) error {
 
 	log.Info("customers listening", "addr", listener.Addr().String())
 	return server.Serve(listener)
-}
-
-func requiredEnv(name string) string {
-	value := os.Getenv(name)
-	if value == "" {
-		panic(name + " is required")
-	}
-	return value
-}
-
-func envOr(name, fallback string) string {
-	if value := os.Getenv(name); value != "" {
-		return value
-	}
-	return fallback
 }

@@ -17,7 +17,9 @@ func (s *Service) reserveAndConfirm(ctx context.Context, order model.Order) (mod
 		return model.Order{}, err
 	}
 
-	applyReservation(&order, reservation)
+	if err = applyReservation(&order, reservation); err != nil {
+		return model.Order{}, err
+	}
 	if err = s.repository.AttachReservation(ctx, &order); err != nil {
 		return model.Order{}, fmt.Errorf("%w: %v", ErrInProgress, err)
 	}
