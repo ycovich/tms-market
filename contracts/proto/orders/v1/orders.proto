@@ -6,7 +6,11 @@ option go_package = "market/contracts/gen/orders/v1;ordersv1";
 
 service OrderService {
   rpc CreateOrder(CreateOrderRequest) returns (CreateOrderResponse);
+  rpc GetOrder(GetOrderRequest) returns (GetOrderResponse);
 }
+
+message GetOrderRequest { int64 order_id = 1; }
+message GetOrderResponse { Order order = 1; }
 
 message CreateOrderRequest { int64 customer_id = 1; string idempotency_key = 2; repeated OrderLine lines = 3; }
 message CreateOrderResponse { Order order = 1; }

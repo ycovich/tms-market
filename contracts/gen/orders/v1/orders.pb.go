@@ -21,6 +21,94 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type GetOrderRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OrderId       int64                  `protobuf:"varint,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetOrderRequest) Reset() {
+	*x = GetOrderRequest{}
+	mi := &file_proto_orders_v1_orders_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetOrderRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetOrderRequest) ProtoMessage() {}
+
+func (x *GetOrderRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_orders_v1_orders_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetOrderRequest.ProtoReflect.Descriptor instead.
+func (*GetOrderRequest) Descriptor() ([]byte, []int) {
+	return file_proto_orders_v1_orders_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *GetOrderRequest) GetOrderId() int64 {
+	if x != nil {
+		return x.OrderId
+	}
+	return 0
+}
+
+type GetOrderResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Order         *Order                 `protobuf:"bytes,1,opt,name=order,proto3" json:"order,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetOrderResponse) Reset() {
+	*x = GetOrderResponse{}
+	mi := &file_proto_orders_v1_orders_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetOrderResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetOrderResponse) ProtoMessage() {}
+
+func (x *GetOrderResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_orders_v1_orders_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetOrderResponse.ProtoReflect.Descriptor instead.
+func (*GetOrderResponse) Descriptor() ([]byte, []int) {
+	return file_proto_orders_v1_orders_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *GetOrderResponse) GetOrder() *Order {
+	if x != nil {
+		return x.Order
+	}
+	return nil
+}
+
 type CreateOrderRequest struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	CustomerId     int64                  `protobuf:"varint,1,opt,name=customer_id,json=customerId,proto3" json:"customer_id,omitempty"`
@@ -32,7 +120,7 @@ type CreateOrderRequest struct {
 
 func (x *CreateOrderRequest) Reset() {
 	*x = CreateOrderRequest{}
-	mi := &file_proto_orders_v1_orders_proto_msgTypes[0]
+	mi := &file_proto_orders_v1_orders_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -44,7 +132,7 @@ func (x *CreateOrderRequest) String() string {
 func (*CreateOrderRequest) ProtoMessage() {}
 
 func (x *CreateOrderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_orders_v1_orders_proto_msgTypes[0]
+	mi := &file_proto_orders_v1_orders_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -57,7 +145,7 @@ func (x *CreateOrderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateOrderRequest.ProtoReflect.Descriptor instead.
 func (*CreateOrderRequest) Descriptor() ([]byte, []int) {
-	return file_proto_orders_v1_orders_proto_rawDescGZIP(), []int{0}
+	return file_proto_orders_v1_orders_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *CreateOrderRequest) GetCustomerId() int64 {
@@ -90,7 +178,7 @@ type CreateOrderResponse struct {
 
 func (x *CreateOrderResponse) Reset() {
 	*x = CreateOrderResponse{}
-	mi := &file_proto_orders_v1_orders_proto_msgTypes[1]
+	mi := &file_proto_orders_v1_orders_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -102,7 +190,7 @@ func (x *CreateOrderResponse) String() string {
 func (*CreateOrderResponse) ProtoMessage() {}
 
 func (x *CreateOrderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_orders_v1_orders_proto_msgTypes[1]
+	mi := &file_proto_orders_v1_orders_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -115,7 +203,7 @@ func (x *CreateOrderResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateOrderResponse.ProtoReflect.Descriptor instead.
 func (*CreateOrderResponse) Descriptor() ([]byte, []int) {
-	return file_proto_orders_v1_orders_proto_rawDescGZIP(), []int{1}
+	return file_proto_orders_v1_orders_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *CreateOrderResponse) GetOrder() *Order {
@@ -138,7 +226,7 @@ type Order struct {
 
 func (x *Order) Reset() {
 	*x = Order{}
-	mi := &file_proto_orders_v1_orders_proto_msgTypes[2]
+	mi := &file_proto_orders_v1_orders_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -150,7 +238,7 @@ func (x *Order) String() string {
 func (*Order) ProtoMessage() {}
 
 func (x *Order) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_orders_v1_orders_proto_msgTypes[2]
+	mi := &file_proto_orders_v1_orders_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -163,7 +251,7 @@ func (x *Order) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Order.ProtoReflect.Descriptor instead.
 func (*Order) Descriptor() ([]byte, []int) {
-	return file_proto_orders_v1_orders_proto_rawDescGZIP(), []int{2}
+	return file_proto_orders_v1_orders_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *Order) GetId() int64 {
@@ -212,7 +300,7 @@ type OrderLine struct {
 
 func (x *OrderLine) Reset() {
 	*x = OrderLine{}
-	mi := &file_proto_orders_v1_orders_proto_msgTypes[3]
+	mi := &file_proto_orders_v1_orders_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -224,7 +312,7 @@ func (x *OrderLine) String() string {
 func (*OrderLine) ProtoMessage() {}
 
 func (x *OrderLine) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_orders_v1_orders_proto_msgTypes[3]
+	mi := &file_proto_orders_v1_orders_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -237,7 +325,7 @@ func (x *OrderLine) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OrderLine.ProtoReflect.Descriptor instead.
 func (*OrderLine) Descriptor() ([]byte, []int) {
-	return file_proto_orders_v1_orders_proto_rawDescGZIP(), []int{3}
+	return file_proto_orders_v1_orders_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *OrderLine) GetProductId() int64 {
@@ -265,7 +353,11 @@ var File_proto_orders_v1_orders_proto protoreflect.FileDescriptor
 
 const file_proto_orders_v1_orders_proto_rawDesc = "" +
 	"\n" +
-	"\x1cproto/orders/v1/orders.proto\x12\x10market.orders.v1\"\x91\x01\n" +
+	"\x1cproto/orders/v1/orders.proto\x12\x10market.orders.v1\",\n" +
+	"\x0fGetOrderRequest\x12\x19\n" +
+	"\border_id\x18\x01 \x01(\x03R\aorderId\"A\n" +
+	"\x10GetOrderResponse\x12-\n" +
+	"\x05order\x18\x01 \x01(\v2\x17.market.orders.v1.OrderR\x05order\"\x91\x01\n" +
 	"\x12CreateOrderRequest\x12\x1f\n" +
 	"\vcustomer_id\x18\x01 \x01(\x03R\n" +
 	"customerId\x12'\n" +
@@ -284,9 +376,10 @@ const file_proto_orders_v1_orders_proto_rawDesc = "" +
 	"\n" +
 	"product_id\x18\x01 \x01(\x03R\tproductId\x12\x1a\n" +
 	"\bquantity\x18\x02 \x01(\x05R\bquantity\x12\x14\n" +
-	"\x05price\x18\x03 \x01(\x03R\x05price2j\n" +
+	"\x05price\x18\x03 \x01(\x03R\x05price2\xbd\x01\n" +
 	"\fOrderService\x12Z\n" +
-	"\vCreateOrder\x12$.market.orders.v1.CreateOrderRequest\x1a%.market.orders.v1.CreateOrderResponseB)Z'market/contracts/gen/orders/v1;ordersv1b\x06proto3"
+	"\vCreateOrder\x12$.market.orders.v1.CreateOrderRequest\x1a%.market.orders.v1.CreateOrderResponse\x12Q\n" +
+	"\bGetOrder\x12!.market.orders.v1.GetOrderRequest\x1a\".market.orders.v1.GetOrderResponseB)Z'market/contracts/gen/orders/v1;ordersv1b\x06proto3"
 
 var (
 	file_proto_orders_v1_orders_proto_rawDescOnce sync.Once
@@ -300,24 +393,29 @@ func file_proto_orders_v1_orders_proto_rawDescGZIP() []byte {
 	return file_proto_orders_v1_orders_proto_rawDescData
 }
 
-var file_proto_orders_v1_orders_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_proto_orders_v1_orders_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_proto_orders_v1_orders_proto_goTypes = []any{
-	(*CreateOrderRequest)(nil),  // 0: market.orders.v1.CreateOrderRequest
-	(*CreateOrderResponse)(nil), // 1: market.orders.v1.CreateOrderResponse
-	(*Order)(nil),               // 2: market.orders.v1.Order
-	(*OrderLine)(nil),           // 3: market.orders.v1.OrderLine
+	(*GetOrderRequest)(nil),     // 0: market.orders.v1.GetOrderRequest
+	(*GetOrderResponse)(nil),    // 1: market.orders.v1.GetOrderResponse
+	(*CreateOrderRequest)(nil),  // 2: market.orders.v1.CreateOrderRequest
+	(*CreateOrderResponse)(nil), // 3: market.orders.v1.CreateOrderResponse
+	(*Order)(nil),               // 4: market.orders.v1.Order
+	(*OrderLine)(nil),           // 5: market.orders.v1.OrderLine
 }
 var file_proto_orders_v1_orders_proto_depIdxs = []int32{
-	3, // 0: market.orders.v1.CreateOrderRequest.lines:type_name -> market.orders.v1.OrderLine
-	2, // 1: market.orders.v1.CreateOrderResponse.order:type_name -> market.orders.v1.Order
-	3, // 2: market.orders.v1.Order.lines:type_name -> market.orders.v1.OrderLine
-	0, // 3: market.orders.v1.OrderService.CreateOrder:input_type -> market.orders.v1.CreateOrderRequest
-	1, // 4: market.orders.v1.OrderService.CreateOrder:output_type -> market.orders.v1.CreateOrderResponse
-	4, // [4:5] is the sub-list for method output_type
-	3, // [3:4] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	4, // 0: market.orders.v1.GetOrderResponse.order:type_name -> market.orders.v1.Order
+	5, // 1: market.orders.v1.CreateOrderRequest.lines:type_name -> market.orders.v1.OrderLine
+	4, // 2: market.orders.v1.CreateOrderResponse.order:type_name -> market.orders.v1.Order
+	5, // 3: market.orders.v1.Order.lines:type_name -> market.orders.v1.OrderLine
+	2, // 4: market.orders.v1.OrderService.CreateOrder:input_type -> market.orders.v1.CreateOrderRequest
+	0, // 5: market.orders.v1.OrderService.GetOrder:input_type -> market.orders.v1.GetOrderRequest
+	3, // 6: market.orders.v1.OrderService.CreateOrder:output_type -> market.orders.v1.CreateOrderResponse
+	1, // 7: market.orders.v1.OrderService.GetOrder:output_type -> market.orders.v1.GetOrderResponse
+	6, // [6:8] is the sub-list for method output_type
+	4, // [4:6] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_proto_orders_v1_orders_proto_init() }
@@ -331,7 +429,7 @@ func file_proto_orders_v1_orders_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_orders_v1_orders_proto_rawDesc), len(file_proto_orders_v1_orders_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

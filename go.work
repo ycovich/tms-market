@@ -6,4 +6,5 @@ use (
 	./shared
 	./services/customers
 	./services/products
+	./services/orders
 )
