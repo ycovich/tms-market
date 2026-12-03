@@ -1,0 +1,123 @@
+name: market-services
+
+services:
+  customers-db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: customers
+      POSTGRES_USER: market
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+    volumes: [customers_data:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U market -d customers"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  products-db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: products
+      POSTGRES_USER: market
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+    volumes: [products_data:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U market -d products"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  orders-db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: orders
+      POSTGRES_USER: market
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+    volumes: [orders_data:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U market -d orders"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  mongo:
+    image: mongo:8
+    volumes: [reviews_data:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  customers:
+    build:
+      context: ..
+      dockerfile: Dockerfile.customers
+    environment:
+      CUSTOMERS_DB_URL: postgres://market:${POSTGRES_PASSWORD}@customers-db:5432/customers?sslmode=disable
+      CUSTOMERS_GRPC_ADDR: :9091
+    expose: ["9091"]
+    depends_on:
+      customers-db: {condition: service_healthy}
+
+  products:
+    build:
+      context: ..
+      dockerfile: Dockerfile.products
+    environment:
+      PRODUCTS_DB_URL: postgres://market:${POSTGRES_PASSWORD}@products-db:5432/products?sslmode=disable
+      PRODUCTS_REDIS_URL: redis://redis:6379/0
+      PRODUCTS_MONGO_URL: mongodb://mongo:27017
+      PRODUCTS_MONGO_DATABASE: market
+      PRODUCTS_CACHE_TTL: 1m
+      PRODUCTS_GRPC_ADDR: :9092
+    expose: ["9092"]
+    depends_on:
+      products-db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      mongo: {condition: service_healthy}
+
+  orders:
+    build:
+      context: ..
+      dockerfile: Dockerfile.orders
+    environment:
+      ORDERS_DB_URL: postgres://market:${POSTGRES_PASSWORD}@orders-db:5432/orders?sslmode=disable
+      CUSTOMERS_GRPC_URL: customers:9091
+      PRODUCTS_GRPC_URL: products:9092
+      ORDERS_GRPC_ADDR: :9093
+    expose: ["9093"]
+    depends_on:
+      orders-db: {condition: service_healthy}
+      customers: {condition: service_started}
+      products: {condition: service_started}
+
+  backoffice:
+    build:
+      context: ..
+      dockerfile: Dockerfile.backoffice
+    environment:
+      CUSTOMERS_GRPC_URL: customers:9091
+      PRODUCTS_GRPC_URL: products:9092
+      ORDERS_GRPC_URL: orders:9093
+      BACKOFFICE_HTTP_ADDR: :8081
+    ports: ["127.0.0.1:8081:8081"]
+    depends_on:
+      customers: {condition: service_started}
+      products: {condition: service_started}
+      orders: {condition: service_started}
+
+volumes:
+  customers_data:
+  products_data:
+  orders_data:
+  reviews_data:

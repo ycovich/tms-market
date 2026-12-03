@@ -1,0 +1,10 @@
+FROM golang:1.25-alpine AS build
+WORKDIR /src
+COPY . .
+RUN cd services/backoffice && GOWORK=off go build -trimpath -o /out/backoffice ./cmd/backoffice
+
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /out/backoffice /backoffice
+USER nonroot:nonroot
+EXPOSE 8081
+ENTRYPOINT ["/backoffice"]

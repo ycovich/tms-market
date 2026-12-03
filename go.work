@@ -4,6 +4,7 @@ use (
 	.
 	./contracts
 	./shared
+	./services/backoffice
 	./services/customers
 	./services/products
 	./services/orders

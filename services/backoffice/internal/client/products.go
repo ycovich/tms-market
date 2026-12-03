@@ -1,0 +1,31 @@
+package client
+
+import (
+	"context"
+	"google.golang.org/grpc"
+	productsv1 "market/contracts/gen/products/v1"
+)
+
+type Products struct {
+	client productsv1.ProductServiceClient
+}
+
+func NewProducts(connection grpc.ClientConnInterface) Products {
+	return Products{client: productsv1.NewProductServiceClient(connection)}
+}
+func (c Products) Create(ctx context.Context, name string, price int64, stock int32) (*productsv1.Product, error) {
+	response, err := c.client.CreateProduct(ctx, &productsv1.CreateProductRequest{Name: name, Price: price, Stock: stock})
+	return response.GetProduct(), err
+}
+func (c Products) ByID(ctx context.Context, id int64) (*productsv1.Product, error) {
+	response, err := c.client.GetProduct(ctx, &productsv1.GetProductRequest{ProductId: id})
+	return response.GetProduct(), err
+}
+func (c Products) AddReview(ctx context.Context, r *productsv1.AddReviewRequest) (*productsv1.Review, error) {
+	response, err := c.client.AddReview(ctx, r)
+	return response.GetReview(), err
+}
+func (c Products) Reviews(ctx context.Context, id int64) ([]*productsv1.Review, error) {
+	response, err := c.client.ListReviews(ctx, &productsv1.ListReviewsRequest{ProductId: id})
+	return response.GetReviews(), err
+}

@@ -1,0 +1,172 @@
+package transport
+
+import (
+	"context"
+	"encoding/json"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+	customersv1 "market/contracts/gen/customers/v1"
+	ordersv1 "market/contracts/gen/orders/v1"
+	productsv1 "market/contracts/gen/products/v1"
+	"net/http"
+	"strconv"
+)
+
+type Customers interface {
+	Create(context.Context, string) (*customersv1.Customer, error)
+	ByID(context.Context, int64) (*customersv1.Customer, error)
+}
+type Products interface {
+	Create(context.Context, string, int64, int32) (*productsv1.Product, error)
+	ByID(context.Context, int64) (*productsv1.Product, error)
+	AddReview(context.Context, *productsv1.AddReviewRequest) (*productsv1.Review, error)
+	Reviews(context.Context, int64) ([]*productsv1.Review, error)
+}
+type Orders interface {
+	Create(context.Context, *ordersv1.CreateOrderRequest) (*ordersv1.Order, error)
+	ByID(context.Context, int64) (*ordersv1.Order, error)
+}
+type Handler struct {
+	customers Customers
+	products  Products
+	orders    Orders
+}
+
+func New(customers Customers, products Products, orders Orders) http.Handler {
+	h := &Handler{customers: customers, products: products, orders: orders}
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) })
+	mux.HandleFunc("POST /customers", h.createCustomer)
+	mux.HandleFunc("GET /customers/{id}", h.customer)
+	mux.HandleFunc("POST /products", h.createProduct)
+	mux.HandleFunc("GET /products/{id}", h.product)
+	mux.HandleFunc("POST /products/{id}/reviews", h.addReview)
+	mux.HandleFunc("GET /products/{id}/reviews", h.reviews)
+	mux.HandleFunc("POST /orders", h.createOrder)
+	mux.HandleFunc("GET /orders/{id}", h.order)
+	return mux
+}
+
+type customerRequest struct {
+	Name string `json:"name"`
+}
+type productRequest struct {
+	Name  string `json:"name"`
+	Price int64  `json:"price"`
+	Stock int32  `json:"stock"`
+}
+type reviewRequest struct {
+	Author  string `json:"author"`
+	Rating  int32  `json:"rating"`
+	Comment string `json:"comment"`
+}
+type orderRequest struct {
+	CustomerID int64                 `json:"customer_id"`
+	Key        string                `json:"idempotency_key"`
+	Lines      []*ordersv1.OrderLine `json:"lines"`
+}
+
+func (h *Handler) createCustomer(w http.ResponseWriter, r *http.Request) {
+	var body customerRequest
+	if !decode(w, r, &body) {
+		return
+	}
+	value, err := h.customers.Create(r.Context(), body.Name)
+	writeResult(w, http.StatusCreated, value, err)
+}
+func (h *Handler) customer(w http.ResponseWriter, r *http.Request) {
+	id, ok := pathID(w, r)
+	if !ok {
+		return
+	}
+	value, err := h.customers.ByID(r.Context(), id)
+	writeResult(w, http.StatusOK, value, err)
+}
+func (h *Handler) createProduct(w http.ResponseWriter, r *http.Request) {
+	var body productRequest
+	if !decode(w, r, &body) {
+		return
+	}
+	value, err := h.products.Create(r.Context(), body.Name, body.Price, body.Stock)
+	writeResult(w, http.StatusCreated, value, err)
+}
+func (h *Handler) product(w http.ResponseWriter, r *http.Request) {
+	id, ok := pathID(w, r)
+	if !ok {
+		return
+	}
+	value, err := h.products.ByID(r.Context(), id)
+	writeResult(w, http.StatusOK, value, err)
+}
+func (h *Handler) addReview(w http.ResponseWriter, r *http.Request) {
+	id, ok := pathID(w, r)
+	if !ok {
+		return
+	}
+	var body reviewRequest
+	if !decode(w, r, &body) {
+		return
+	}
+	value, err := h.products.AddReview(r.Context(), &productsv1.AddReviewRequest{ProductId: id, Author: body.Author, Rating: body.Rating, Comment: body.Comment})
+	writeResult(w, http.StatusCreated, value, err)
+}
+func (h *Handler) reviews(w http.ResponseWriter, r *http.Request) {
+	id, ok := pathID(w, r)
+	if !ok {
+		return
+	}
+	value, err := h.products.Reviews(r.Context(), id)
+	writeResult(w, http.StatusOK, map[string]any{"reviews": value}, err)
+}
+func (h *Handler) createOrder(w http.ResponseWriter, r *http.Request) {
+	var body orderRequest
+	if !decode(w, r, &body) {
+		return
+	}
+	value, err := h.orders.Create(r.Context(), &ordersv1.CreateOrderRequest{CustomerId: body.CustomerID, IdempotencyKey: body.Key, Lines: body.Lines})
+	writeResult(w, http.StatusCreated, value, err)
+}
+func (h *Handler) order(w http.ResponseWriter, r *http.Request) {
+	id, ok := pathID(w, r)
+	if !ok {
+		return
+	}
+	value, err := h.orders.ByID(r.Context(), id)
+	writeResult(w, http.StatusOK, value, err)
+}
+func decode(w http.ResponseWriter, r *http.Request, target any) bool {
+	if err := json.NewDecoder(r.Body).Decode(target); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON"})
+		return false
+	}
+	return true
+}
+func pathID(w http.ResponseWriter, r *http.Request) (int64, bool) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil || id <= 0 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid id"})
+		return 0, false
+	}
+	return id, true
+}
+func writeResult(w http.ResponseWriter, success int, value any, err error) {
+	if err == nil {
+		writeJSON(w, success, value)
+		return
+	}
+	code := http.StatusInternalServerError
+	switch status.Code(err) {
+	case codes.InvalidArgument:
+		code = http.StatusBadRequest
+	case codes.NotFound:
+		code = http.StatusNotFound
+	case codes.FailedPrecondition:
+		code = http.StatusConflict
+	}
+	writeJSON(w, code, map[string]string{"error": status.Convert(err).Message()})
+}
+func writeJSON(w http.ResponseWriter, code int, value any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(code)
+	_ = json.NewEncoder(w).Encode(value)
+}
