@@ -5,15 +5,28 @@ package market.products.v1;
 option go_package = "market/contracts/gen/products/v1;productsv1";
 
 service ProductService {
+  rpc CreateProduct(CreateProductRequest) returns (CreateProductResponse);
   rpc GetProduct(GetProductRequest) returns (GetProductResponse);
+  rpc SellProduct(SellProductRequest) returns (SellProductResponse);
+  rpc AddReview(AddReviewRequest) returns (AddReviewResponse);
+  rpc ListReviews(ListReviewsRequest) returns (ListReviewsResponse);
   rpc ReserveStock(ReserveStockRequest) returns (ReserveStockResponse);
   rpc ConfirmReservation(ConfirmReservationRequest) returns (ConfirmReservationResponse);
   rpc ReleaseReservation(ReleaseReservationRequest) returns (ReleaseReservationResponse);
 }
 
+message CreateProductRequest { string name = 1; int64 price = 2; int32 stock = 3; }
+message CreateProductResponse { Product product = 1; }
 message GetProductRequest { int64 product_id = 1; }
 message GetProductResponse { Product product = 1; }
 message Product { int64 id = 1; string name = 2; int64 price = 3; int32 stock = 4; }
+message SellProductRequest { int64 product_id = 1; int32 quantity = 2; }
+message SellProductResponse { int64 product_id = 1; int32 quantity = 2; int64 price = 3; int32 stock_after = 4; }
+message AddReviewRequest { int64 product_id = 1; string author = 2; int32 rating = 3; string comment = 4; }
+message AddReviewResponse { Review review = 1; }
+message ListReviewsRequest { int64 product_id = 1; }
+message ListReviewsResponse { repeated Review reviews = 1; }
+message Review { string id = 1; int64 product_id = 2; string author = 3; int32 rating = 4; string comment = 5; string created_at = 6; }
 message StockLine { int64 product_id = 1; int32 quantity = 2; }
 message ReserveStockRequest { repeated StockLine lines = 1; }
 message ReserveStockResponse { Reservation reservation = 1; }

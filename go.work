@@ -5,4 +5,5 @@ use (
 	./contracts
 	./shared
 	./services/customers
+	./services/products
 )

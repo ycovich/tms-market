@@ -21,6 +21,110 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type CreateProductRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Price         int64                  `protobuf:"varint,2,opt,name=price,proto3" json:"price,omitempty"`
+	Stock         int32                  `protobuf:"varint,3,opt,name=stock,proto3" json:"stock,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateProductRequest) Reset() {
+	*x = CreateProductRequest{}
+	mi := &file_proto_products_v1_products_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateProductRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateProductRequest) ProtoMessage() {}
+
+func (x *CreateProductRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_products_v1_products_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateProductRequest.ProtoReflect.Descriptor instead.
+func (*CreateProductRequest) Descriptor() ([]byte, []int) {
+	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *CreateProductRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CreateProductRequest) GetPrice() int64 {
+	if x != nil {
+		return x.Price
+	}
+	return 0
+}
+
+func (x *CreateProductRequest) GetStock() int32 {
+	if x != nil {
+		return x.Stock
+	}
+	return 0
+}
+
+type CreateProductResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Product       *Product               `protobuf:"bytes,1,opt,name=product,proto3" json:"product,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateProductResponse) Reset() {
+	*x = CreateProductResponse{}
+	mi := &file_proto_products_v1_products_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateProductResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateProductResponse) ProtoMessage() {}
+
+func (x *CreateProductResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_products_v1_products_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateProductResponse.ProtoReflect.Descriptor instead.
+func (*CreateProductResponse) Descriptor() ([]byte, []int) {
+	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *CreateProductResponse) GetProduct() *Product {
+	if x != nil {
+		return x.Product
+	}
+	return nil
+}
+
 type GetProductRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ProductId     int64                  `protobuf:"varint,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
@@ -30,7 +134,7 @@ type GetProductRequest struct {
 
 func (x *GetProductRequest) Reset() {
 	*x = GetProductRequest{}
-	mi := &file_proto_products_v1_products_proto_msgTypes[0]
+	mi := &file_proto_products_v1_products_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -42,7 +146,7 @@ func (x *GetProductRequest) String() string {
 func (*GetProductRequest) ProtoMessage() {}
 
 func (x *GetProductRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_products_v1_products_proto_msgTypes[0]
+	mi := &file_proto_products_v1_products_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -55,7 +159,7 @@ func (x *GetProductRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProductRequest.ProtoReflect.Descriptor instead.
 func (*GetProductRequest) Descriptor() ([]byte, []int) {
-	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{0}
+	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *GetProductRequest) GetProductId() int64 {
@@ -74,7 +178,7 @@ type GetProductResponse struct {
 
 func (x *GetProductResponse) Reset() {
 	*x = GetProductResponse{}
-	mi := &file_proto_products_v1_products_proto_msgTypes[1]
+	mi := &file_proto_products_v1_products_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -86,7 +190,7 @@ func (x *GetProductResponse) String() string {
 func (*GetProductResponse) ProtoMessage() {}
 
 func (x *GetProductResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_products_v1_products_proto_msgTypes[1]
+	mi := &file_proto_products_v1_products_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -99,7 +203,7 @@ func (x *GetProductResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProductResponse.ProtoReflect.Descriptor instead.
 func (*GetProductResponse) Descriptor() ([]byte, []int) {
-	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{1}
+	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *GetProductResponse) GetProduct() *Product {
@@ -121,7 +225,7 @@ type Product struct {
 
 func (x *Product) Reset() {
 	*x = Product{}
-	mi := &file_proto_products_v1_products_proto_msgTypes[2]
+	mi := &file_proto_products_v1_products_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -133,7 +237,7 @@ func (x *Product) String() string {
 func (*Product) ProtoMessage() {}
 
 func (x *Product) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_products_v1_products_proto_msgTypes[2]
+	mi := &file_proto_products_v1_products_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -146,7 +250,7 @@ func (x *Product) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Product.ProtoReflect.Descriptor instead.
 func (*Product) Descriptor() ([]byte, []int) {
-	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{2}
+	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *Product) GetId() int64 {
@@ -177,6 +281,410 @@ func (x *Product) GetStock() int32 {
 	return 0
 }
 
+type SellProductRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProductId     int64                  `protobuf:"varint,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	Quantity      int32                  `protobuf:"varint,2,opt,name=quantity,proto3" json:"quantity,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SellProductRequest) Reset() {
+	*x = SellProductRequest{}
+	mi := &file_proto_products_v1_products_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SellProductRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SellProductRequest) ProtoMessage() {}
+
+func (x *SellProductRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_products_v1_products_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SellProductRequest.ProtoReflect.Descriptor instead.
+func (*SellProductRequest) Descriptor() ([]byte, []int) {
+	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *SellProductRequest) GetProductId() int64 {
+	if x != nil {
+		return x.ProductId
+	}
+	return 0
+}
+
+func (x *SellProductRequest) GetQuantity() int32 {
+	if x != nil {
+		return x.Quantity
+	}
+	return 0
+}
+
+type SellProductResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProductId     int64                  `protobuf:"varint,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	Quantity      int32                  `protobuf:"varint,2,opt,name=quantity,proto3" json:"quantity,omitempty"`
+	Price         int64                  `protobuf:"varint,3,opt,name=price,proto3" json:"price,omitempty"`
+	StockAfter    int32                  `protobuf:"varint,4,opt,name=stock_after,json=stockAfter,proto3" json:"stock_after,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SellProductResponse) Reset() {
+	*x = SellProductResponse{}
+	mi := &file_proto_products_v1_products_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SellProductResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SellProductResponse) ProtoMessage() {}
+
+func (x *SellProductResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_products_v1_products_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SellProductResponse.ProtoReflect.Descriptor instead.
+func (*SellProductResponse) Descriptor() ([]byte, []int) {
+	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *SellProductResponse) GetProductId() int64 {
+	if x != nil {
+		return x.ProductId
+	}
+	return 0
+}
+
+func (x *SellProductResponse) GetQuantity() int32 {
+	if x != nil {
+		return x.Quantity
+	}
+	return 0
+}
+
+func (x *SellProductResponse) GetPrice() int64 {
+	if x != nil {
+		return x.Price
+	}
+	return 0
+}
+
+func (x *SellProductResponse) GetStockAfter() int32 {
+	if x != nil {
+		return x.StockAfter
+	}
+	return 0
+}
+
+type AddReviewRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProductId     int64                  `protobuf:"varint,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	Author        string                 `protobuf:"bytes,2,opt,name=author,proto3" json:"author,omitempty"`
+	Rating        int32                  `protobuf:"varint,3,opt,name=rating,proto3" json:"rating,omitempty"`
+	Comment       string                 `protobuf:"bytes,4,opt,name=comment,proto3" json:"comment,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddReviewRequest) Reset() {
+	*x = AddReviewRequest{}
+	mi := &file_proto_products_v1_products_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddReviewRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddReviewRequest) ProtoMessage() {}
+
+func (x *AddReviewRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_products_v1_products_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddReviewRequest.ProtoReflect.Descriptor instead.
+func (*AddReviewRequest) Descriptor() ([]byte, []int) {
+	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *AddReviewRequest) GetProductId() int64 {
+	if x != nil {
+		return x.ProductId
+	}
+	return 0
+}
+
+func (x *AddReviewRequest) GetAuthor() string {
+	if x != nil {
+		return x.Author
+	}
+	return ""
+}
+
+func (x *AddReviewRequest) GetRating() int32 {
+	if x != nil {
+		return x.Rating
+	}
+	return 0
+}
+
+func (x *AddReviewRequest) GetComment() string {
+	if x != nil {
+		return x.Comment
+	}
+	return ""
+}
+
+type AddReviewResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Review        *Review                `protobuf:"bytes,1,opt,name=review,proto3" json:"review,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddReviewResponse) Reset() {
+	*x = AddReviewResponse{}
+	mi := &file_proto_products_v1_products_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddReviewResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddReviewResponse) ProtoMessage() {}
+
+func (x *AddReviewResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_products_v1_products_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddReviewResponse.ProtoReflect.Descriptor instead.
+func (*AddReviewResponse) Descriptor() ([]byte, []int) {
+	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *AddReviewResponse) GetReview() *Review {
+	if x != nil {
+		return x.Review
+	}
+	return nil
+}
+
+type ListReviewsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProductId     int64                  `protobuf:"varint,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListReviewsRequest) Reset() {
+	*x = ListReviewsRequest{}
+	mi := &file_proto_products_v1_products_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListReviewsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListReviewsRequest) ProtoMessage() {}
+
+func (x *ListReviewsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_products_v1_products_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListReviewsRequest.ProtoReflect.Descriptor instead.
+func (*ListReviewsRequest) Descriptor() ([]byte, []int) {
+	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *ListReviewsRequest) GetProductId() int64 {
+	if x != nil {
+		return x.ProductId
+	}
+	return 0
+}
+
+type ListReviewsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Reviews       []*Review              `protobuf:"bytes,1,rep,name=reviews,proto3" json:"reviews,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListReviewsResponse) Reset() {
+	*x = ListReviewsResponse{}
+	mi := &file_proto_products_v1_products_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListReviewsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListReviewsResponse) ProtoMessage() {}
+
+func (x *ListReviewsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_products_v1_products_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListReviewsResponse.ProtoReflect.Descriptor instead.
+func (*ListReviewsResponse) Descriptor() ([]byte, []int) {
+	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ListReviewsResponse) GetReviews() []*Review {
+	if x != nil {
+		return x.Reviews
+	}
+	return nil
+}
+
+type Review struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	ProductId     int64                  `protobuf:"varint,2,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	Author        string                 `protobuf:"bytes,3,opt,name=author,proto3" json:"author,omitempty"`
+	Rating        int32                  `protobuf:"varint,4,opt,name=rating,proto3" json:"rating,omitempty"`
+	Comment       string                 `protobuf:"bytes,5,opt,name=comment,proto3" json:"comment,omitempty"`
+	CreatedAt     string                 `protobuf:"bytes,6,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Review) Reset() {
+	*x = Review{}
+	mi := &file_proto_products_v1_products_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Review) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Review) ProtoMessage() {}
+
+func (x *Review) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_products_v1_products_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Review.ProtoReflect.Descriptor instead.
+func (*Review) Descriptor() ([]byte, []int) {
+	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *Review) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Review) GetProductId() int64 {
+	if x != nil {
+		return x.ProductId
+	}
+	return 0
+}
+
+func (x *Review) GetAuthor() string {
+	if x != nil {
+		return x.Author
+	}
+	return ""
+}
+
+func (x *Review) GetRating() int32 {
+	if x != nil {
+		return x.Rating
+	}
+	return 0
+}
+
+func (x *Review) GetComment() string {
+	if x != nil {
+		return x.Comment
+	}
+	return ""
+}
+
+func (x *Review) GetCreatedAt() string {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return ""
+}
+
 type StockLine struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ProductId     int64                  `protobuf:"varint,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
@@ -187,7 +695,7 @@ type StockLine struct {
 
 func (x *StockLine) Reset() {
 	*x = StockLine{}
-	mi := &file_proto_products_v1_products_proto_msgTypes[3]
+	mi := &file_proto_products_v1_products_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -199,7 +707,7 @@ func (x *StockLine) String() string {
 func (*StockLine) ProtoMessage() {}
 
 func (x *StockLine) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_products_v1_products_proto_msgTypes[3]
+	mi := &file_proto_products_v1_products_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -212,7 +720,7 @@ func (x *StockLine) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StockLine.ProtoReflect.Descriptor instead.
 func (*StockLine) Descriptor() ([]byte, []int) {
-	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{3}
+	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *StockLine) GetProductId() int64 {
@@ -238,7 +746,7 @@ type ReserveStockRequest struct {
 
 func (x *ReserveStockRequest) Reset() {
 	*x = ReserveStockRequest{}
-	mi := &file_proto_products_v1_products_proto_msgTypes[4]
+	mi := &file_proto_products_v1_products_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -250,7 +758,7 @@ func (x *ReserveStockRequest) String() string {
 func (*ReserveStockRequest) ProtoMessage() {}
 
 func (x *ReserveStockRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_products_v1_products_proto_msgTypes[4]
+	mi := &file_proto_products_v1_products_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -263,7 +771,7 @@ func (x *ReserveStockRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReserveStockRequest.ProtoReflect.Descriptor instead.
 func (*ReserveStockRequest) Descriptor() ([]byte, []int) {
-	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{4}
+	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ReserveStockRequest) GetLines() []*StockLine {
@@ -282,7 +790,7 @@ type ReserveStockResponse struct {
 
 func (x *ReserveStockResponse) Reset() {
 	*x = ReserveStockResponse{}
-	mi := &file_proto_products_v1_products_proto_msgTypes[5]
+	mi := &file_proto_products_v1_products_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -294,7 +802,7 @@ func (x *ReserveStockResponse) String() string {
 func (*ReserveStockResponse) ProtoMessage() {}
 
 func (x *ReserveStockResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_products_v1_products_proto_msgTypes[5]
+	mi := &file_proto_products_v1_products_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -307,7 +815,7 @@ func (x *ReserveStockResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReserveStockResponse.ProtoReflect.Descriptor instead.
 func (*ReserveStockResponse) Descriptor() ([]byte, []int) {
-	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{5}
+	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ReserveStockResponse) GetReservation() *Reservation {
@@ -326,7 +834,7 @@ type ConfirmReservationRequest struct {
 
 func (x *ConfirmReservationRequest) Reset() {
 	*x = ConfirmReservationRequest{}
-	mi := &file_proto_products_v1_products_proto_msgTypes[6]
+	mi := &file_proto_products_v1_products_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -338,7 +846,7 @@ func (x *ConfirmReservationRequest) String() string {
 func (*ConfirmReservationRequest) ProtoMessage() {}
 
 func (x *ConfirmReservationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_products_v1_products_proto_msgTypes[6]
+	mi := &file_proto_products_v1_products_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -351,7 +859,7 @@ func (x *ConfirmReservationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfirmReservationRequest.ProtoReflect.Descriptor instead.
 func (*ConfirmReservationRequest) Descriptor() ([]byte, []int) {
-	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{6}
+	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ConfirmReservationRequest) GetReservationId() string {
@@ -369,7 +877,7 @@ type ConfirmReservationResponse struct {
 
 func (x *ConfirmReservationResponse) Reset() {
 	*x = ConfirmReservationResponse{}
-	mi := &file_proto_products_v1_products_proto_msgTypes[7]
+	mi := &file_proto_products_v1_products_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -381,7 +889,7 @@ func (x *ConfirmReservationResponse) String() string {
 func (*ConfirmReservationResponse) ProtoMessage() {}
 
 func (x *ConfirmReservationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_products_v1_products_proto_msgTypes[7]
+	mi := &file_proto_products_v1_products_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -394,7 +902,7 @@ func (x *ConfirmReservationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfirmReservationResponse.ProtoReflect.Descriptor instead.
 func (*ConfirmReservationResponse) Descriptor() ([]byte, []int) {
-	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{7}
+	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{16}
 }
 
 type ReleaseReservationRequest struct {
@@ -406,7 +914,7 @@ type ReleaseReservationRequest struct {
 
 func (x *ReleaseReservationRequest) Reset() {
 	*x = ReleaseReservationRequest{}
-	mi := &file_proto_products_v1_products_proto_msgTypes[8]
+	mi := &file_proto_products_v1_products_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -418,7 +926,7 @@ func (x *ReleaseReservationRequest) String() string {
 func (*ReleaseReservationRequest) ProtoMessage() {}
 
 func (x *ReleaseReservationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_products_v1_products_proto_msgTypes[8]
+	mi := &file_proto_products_v1_products_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -431,7 +939,7 @@ func (x *ReleaseReservationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReleaseReservationRequest.ProtoReflect.Descriptor instead.
 func (*ReleaseReservationRequest) Descriptor() ([]byte, []int) {
-	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{8}
+	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ReleaseReservationRequest) GetReservationId() string {
@@ -449,7 +957,7 @@ type ReleaseReservationResponse struct {
 
 func (x *ReleaseReservationResponse) Reset() {
 	*x = ReleaseReservationResponse{}
-	mi := &file_proto_products_v1_products_proto_msgTypes[9]
+	mi := &file_proto_products_v1_products_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -461,7 +969,7 @@ func (x *ReleaseReservationResponse) String() string {
 func (*ReleaseReservationResponse) ProtoMessage() {}
 
 func (x *ReleaseReservationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_products_v1_products_proto_msgTypes[9]
+	mi := &file_proto_products_v1_products_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -474,7 +982,7 @@ func (x *ReleaseReservationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReleaseReservationResponse.ProtoReflect.Descriptor instead.
 func (*ReleaseReservationResponse) Descriptor() ([]byte, []int) {
-	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{9}
+	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{18}
 }
 
 type Reservation struct {
@@ -487,7 +995,7 @@ type Reservation struct {
 
 func (x *Reservation) Reset() {
 	*x = Reservation{}
-	mi := &file_proto_products_v1_products_proto_msgTypes[10]
+	mi := &file_proto_products_v1_products_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -499,7 +1007,7 @@ func (x *Reservation) String() string {
 func (*Reservation) ProtoMessage() {}
 
 func (x *Reservation) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_products_v1_products_proto_msgTypes[10]
+	mi := &file_proto_products_v1_products_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -512,7 +1020,7 @@ func (x *Reservation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Reservation.ProtoReflect.Descriptor instead.
 func (*Reservation) Descriptor() ([]byte, []int) {
-	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{10}
+	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *Reservation) GetId() string {
@@ -540,7 +1048,7 @@ type ReservationLine struct {
 
 func (x *ReservationLine) Reset() {
 	*x = ReservationLine{}
-	mi := &file_proto_products_v1_products_proto_msgTypes[11]
+	mi := &file_proto_products_v1_products_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -552,7 +1060,7 @@ func (x *ReservationLine) String() string {
 func (*ReservationLine) ProtoMessage() {}
 
 func (x *ReservationLine) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_products_v1_products_proto_msgTypes[11]
+	mi := &file_proto_products_v1_products_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -565,7 +1073,7 @@ func (x *ReservationLine) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReservationLine.ProtoReflect.Descriptor instead.
 func (*ReservationLine) Descriptor() ([]byte, []int) {
-	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{11}
+	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ReservationLine) GetProductId() int64 {
@@ -593,7 +1101,13 @@ var File_proto_products_v1_products_proto protoreflect.FileDescriptor
 
 const file_proto_products_v1_products_proto_rawDesc = "" +
 	"\n" +
-	" proto/products/v1/products.proto\x12\x12market.products.v1\"2\n" +
+	" proto/products/v1/products.proto\x12\x12market.products.v1\"V\n" +
+	"\x14CreateProductRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05price\x18\x02 \x01(\x03R\x05price\x12\x14\n" +
+	"\x05stock\x18\x03 \x01(\x05R\x05stock\"N\n" +
+	"\x15CreateProductResponse\x125\n" +
+	"\aproduct\x18\x01 \x01(\v2\x1b.market.products.v1.ProductR\aproduct\"2\n" +
 	"\x11GetProductRequest\x12\x1d\n" +
 	"\n" +
 	"product_id\x18\x01 \x01(\x03R\tproductId\"K\n" +
@@ -603,7 +1117,40 @@ const file_proto_products_v1_products_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
 	"\x05price\x18\x03 \x01(\x03R\x05price\x12\x14\n" +
-	"\x05stock\x18\x04 \x01(\x05R\x05stock\"F\n" +
+	"\x05stock\x18\x04 \x01(\x05R\x05stock\"O\n" +
+	"\x12SellProductRequest\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\x03R\tproductId\x12\x1a\n" +
+	"\bquantity\x18\x02 \x01(\x05R\bquantity\"\x87\x01\n" +
+	"\x13SellProductResponse\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\x03R\tproductId\x12\x1a\n" +
+	"\bquantity\x18\x02 \x01(\x05R\bquantity\x12\x14\n" +
+	"\x05price\x18\x03 \x01(\x03R\x05price\x12\x1f\n" +
+	"\vstock_after\x18\x04 \x01(\x05R\n" +
+	"stockAfter\"{\n" +
+	"\x10AddReviewRequest\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\x03R\tproductId\x12\x16\n" +
+	"\x06author\x18\x02 \x01(\tR\x06author\x12\x16\n" +
+	"\x06rating\x18\x03 \x01(\x05R\x06rating\x12\x18\n" +
+	"\acomment\x18\x04 \x01(\tR\acomment\"G\n" +
+	"\x11AddReviewResponse\x122\n" +
+	"\x06review\x18\x01 \x01(\v2\x1a.market.products.v1.ReviewR\x06review\"3\n" +
+	"\x12ListReviewsRequest\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\x03R\tproductId\"K\n" +
+	"\x13ListReviewsResponse\x124\n" +
+	"\areviews\x18\x01 \x03(\v2\x1a.market.products.v1.ReviewR\areviews\"\xa0\x01\n" +
+	"\x06Review\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x02 \x01(\x03R\tproductId\x12\x16\n" +
+	"\x06author\x18\x03 \x01(\tR\x06author\x12\x16\n" +
+	"\x06rating\x18\x04 \x01(\x05R\x06rating\x12\x18\n" +
+	"\acomment\x18\x05 \x01(\tR\acomment\x12\x1d\n" +
+	"\n" +
+	"created_at\x18\x06 \x01(\tR\tcreatedAt\"F\n" +
 	"\tStockLine\x12\x1d\n" +
 	"\n" +
 	"product_id\x18\x01 \x01(\x03R\tproductId\x12\x1a\n" +
@@ -625,10 +1172,14 @@ const file_proto_products_v1_products_proto_rawDesc = "" +
 	"\n" +
 	"product_id\x18\x01 \x01(\x03R\tproductId\x12\x1a\n" +
 	"\bquantity\x18\x02 \x01(\x05R\bquantity\x12\x14\n" +
-	"\x05price\x18\x03 \x01(\x03R\x05price2\xba\x03\n" +
-	"\x0eProductService\x12[\n" +
+	"\x05price\x18\x03 \x01(\x03R\x05price2\xba\x06\n" +
+	"\x0eProductService\x12d\n" +
+	"\rCreateProduct\x12(.market.products.v1.CreateProductRequest\x1a).market.products.v1.CreateProductResponse\x12[\n" +
 	"\n" +
-	"GetProduct\x12%.market.products.v1.GetProductRequest\x1a&.market.products.v1.GetProductResponse\x12a\n" +
+	"GetProduct\x12%.market.products.v1.GetProductRequest\x1a&.market.products.v1.GetProductResponse\x12^\n" +
+	"\vSellProduct\x12&.market.products.v1.SellProductRequest\x1a'.market.products.v1.SellProductResponse\x12X\n" +
+	"\tAddReview\x12$.market.products.v1.AddReviewRequest\x1a%.market.products.v1.AddReviewResponse\x12^\n" +
+	"\vListReviews\x12&.market.products.v1.ListReviewsRequest\x1a'.market.products.v1.ListReviewsResponse\x12a\n" +
 	"\fReserveStock\x12'.market.products.v1.ReserveStockRequest\x1a(.market.products.v1.ReserveStockResponse\x12s\n" +
 	"\x12ConfirmReservation\x12-.market.products.v1.ConfirmReservationRequest\x1a..market.products.v1.ConfirmReservationResponse\x12s\n" +
 	"\x12ReleaseReservation\x12-.market.products.v1.ReleaseReservationRequest\x1a..market.products.v1.ReleaseReservationResponseB-Z+market/contracts/gen/products/v1;productsv1b\x06proto3"
@@ -645,39 +1196,59 @@ func file_proto_products_v1_products_proto_rawDescGZIP() []byte {
 	return file_proto_products_v1_products_proto_rawDescData
 }
 
-var file_proto_products_v1_products_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_proto_products_v1_products_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_proto_products_v1_products_proto_goTypes = []any{
-	(*GetProductRequest)(nil),          // 0: market.products.v1.GetProductRequest
-	(*GetProductResponse)(nil),         // 1: market.products.v1.GetProductResponse
-	(*Product)(nil),                    // 2: market.products.v1.Product
-	(*StockLine)(nil),                  // 3: market.products.v1.StockLine
-	(*ReserveStockRequest)(nil),        // 4: market.products.v1.ReserveStockRequest
-	(*ReserveStockResponse)(nil),       // 5: market.products.v1.ReserveStockResponse
-	(*ConfirmReservationRequest)(nil),  // 6: market.products.v1.ConfirmReservationRequest
-	(*ConfirmReservationResponse)(nil), // 7: market.products.v1.ConfirmReservationResponse
-	(*ReleaseReservationRequest)(nil),  // 8: market.products.v1.ReleaseReservationRequest
-	(*ReleaseReservationResponse)(nil), // 9: market.products.v1.ReleaseReservationResponse
-	(*Reservation)(nil),                // 10: market.products.v1.Reservation
-	(*ReservationLine)(nil),            // 11: market.products.v1.ReservationLine
+	(*CreateProductRequest)(nil),       // 0: market.products.v1.CreateProductRequest
+	(*CreateProductResponse)(nil),      // 1: market.products.v1.CreateProductResponse
+	(*GetProductRequest)(nil),          // 2: market.products.v1.GetProductRequest
+	(*GetProductResponse)(nil),         // 3: market.products.v1.GetProductResponse
+	(*Product)(nil),                    // 4: market.products.v1.Product
+	(*SellProductRequest)(nil),         // 5: market.products.v1.SellProductRequest
+	(*SellProductResponse)(nil),        // 6: market.products.v1.SellProductResponse
+	(*AddReviewRequest)(nil),           // 7: market.products.v1.AddReviewRequest
+	(*AddReviewResponse)(nil),          // 8: market.products.v1.AddReviewResponse
+	(*ListReviewsRequest)(nil),         // 9: market.products.v1.ListReviewsRequest
+	(*ListReviewsResponse)(nil),        // 10: market.products.v1.ListReviewsResponse
+	(*Review)(nil),                     // 11: market.products.v1.Review
+	(*StockLine)(nil),                  // 12: market.products.v1.StockLine
+	(*ReserveStockRequest)(nil),        // 13: market.products.v1.ReserveStockRequest
+	(*ReserveStockResponse)(nil),       // 14: market.products.v1.ReserveStockResponse
+	(*ConfirmReservationRequest)(nil),  // 15: market.products.v1.ConfirmReservationRequest
+	(*ConfirmReservationResponse)(nil), // 16: market.products.v1.ConfirmReservationResponse
+	(*ReleaseReservationRequest)(nil),  // 17: market.products.v1.ReleaseReservationRequest
+	(*ReleaseReservationResponse)(nil), // 18: market.products.v1.ReleaseReservationResponse
+	(*Reservation)(nil),                // 19: market.products.v1.Reservation
+	(*ReservationLine)(nil),            // 20: market.products.v1.ReservationLine
 }
 var file_proto_products_v1_products_proto_depIdxs = []int32{
-	2,  // 0: market.products.v1.GetProductResponse.product:type_name -> market.products.v1.Product
-	3,  // 1: market.products.v1.ReserveStockRequest.lines:type_name -> market.products.v1.StockLine
-	10, // 2: market.products.v1.ReserveStockResponse.reservation:type_name -> market.products.v1.Reservation
-	11, // 3: market.products.v1.Reservation.lines:type_name -> market.products.v1.ReservationLine
-	0,  // 4: market.products.v1.ProductService.GetProduct:input_type -> market.products.v1.GetProductRequest
-	4,  // 5: market.products.v1.ProductService.ReserveStock:input_type -> market.products.v1.ReserveStockRequest
-	6,  // 6: market.products.v1.ProductService.ConfirmReservation:input_type -> market.products.v1.ConfirmReservationRequest
-	8,  // 7: market.products.v1.ProductService.ReleaseReservation:input_type -> market.products.v1.ReleaseReservationRequest
-	1,  // 8: market.products.v1.ProductService.GetProduct:output_type -> market.products.v1.GetProductResponse
-	5,  // 9: market.products.v1.ProductService.ReserveStock:output_type -> market.products.v1.ReserveStockResponse
-	7,  // 10: market.products.v1.ProductService.ConfirmReservation:output_type -> market.products.v1.ConfirmReservationResponse
-	9,  // 11: market.products.v1.ProductService.ReleaseReservation:output_type -> market.products.v1.ReleaseReservationResponse
-	8,  // [8:12] is the sub-list for method output_type
-	4,  // [4:8] is the sub-list for method input_type
-	4,  // [4:4] is the sub-list for extension type_name
-	4,  // [4:4] is the sub-list for extension extendee
-	0,  // [0:4] is the sub-list for field type_name
+	4,  // 0: market.products.v1.CreateProductResponse.product:type_name -> market.products.v1.Product
+	4,  // 1: market.products.v1.GetProductResponse.product:type_name -> market.products.v1.Product
+	11, // 2: market.products.v1.AddReviewResponse.review:type_name -> market.products.v1.Review
+	11, // 3: market.products.v1.ListReviewsResponse.reviews:type_name -> market.products.v1.Review
+	12, // 4: market.products.v1.ReserveStockRequest.lines:type_name -> market.products.v1.StockLine
+	19, // 5: market.products.v1.ReserveStockResponse.reservation:type_name -> market.products.v1.Reservation
+	20, // 6: market.products.v1.Reservation.lines:type_name -> market.products.v1.ReservationLine
+	0,  // 7: market.products.v1.ProductService.CreateProduct:input_type -> market.products.v1.CreateProductRequest
+	2,  // 8: market.products.v1.ProductService.GetProduct:input_type -> market.products.v1.GetProductRequest
+	5,  // 9: market.products.v1.ProductService.SellProduct:input_type -> market.products.v1.SellProductRequest
+	7,  // 10: market.products.v1.ProductService.AddReview:input_type -> market.products.v1.AddReviewRequest
+	9,  // 11: market.products.v1.ProductService.ListReviews:input_type -> market.products.v1.ListReviewsRequest
+	13, // 12: market.products.v1.ProductService.ReserveStock:input_type -> market.products.v1.ReserveStockRequest
+	15, // 13: market.products.v1.ProductService.ConfirmReservation:input_type -> market.products.v1.ConfirmReservationRequest
+	17, // 14: market.products.v1.ProductService.ReleaseReservation:input_type -> market.products.v1.ReleaseReservationRequest
+	1,  // 15: market.products.v1.ProductService.CreateProduct:output_type -> market.products.v1.CreateProductResponse
+	3,  // 16: market.products.v1.ProductService.GetProduct:output_type -> market.products.v1.GetProductResponse
+	6,  // 17: market.products.v1.ProductService.SellProduct:output_type -> market.products.v1.SellProductResponse
+	8,  // 18: market.products.v1.ProductService.AddReview:output_type -> market.products.v1.AddReviewResponse
+	10, // 19: market.products.v1.ProductService.ListReviews:output_type -> market.products.v1.ListReviewsResponse
+	14, // 20: market.products.v1.ProductService.ReserveStock:output_type -> market.products.v1.ReserveStockResponse
+	16, // 21: market.products.v1.ProductService.ConfirmReservation:output_type -> market.products.v1.ConfirmReservationResponse
+	18, // 22: market.products.v1.ProductService.ReleaseReservation:output_type -> market.products.v1.ReleaseReservationResponse
+	15, // [15:23] is the sub-list for method output_type
+	7,  // [7:15] is the sub-list for method input_type
+	7,  // [7:7] is the sub-list for extension type_name
+	7,  // [7:7] is the sub-list for extension extendee
+	0,  // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_proto_products_v1_products_proto_init() }
@@ -691,7 +1262,7 @@ func file_proto_products_v1_products_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_products_v1_products_proto_rawDesc), len(file_proto_products_v1_products_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   12,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

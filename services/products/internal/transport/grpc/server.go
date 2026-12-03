@@ -1,0 +1,83 @@
+package grpc
+
+import (
+	"context"
+	"errors"
+
+	productsv1 "market/contracts/gen/products/v1"
+	"market/services/products/internal/model"
+	"market/services/products/internal/service"
+
+	"github.com/jackc/pgx/v5"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+)
+
+type Products interface {
+	Create(context.Context, string, int64, int) (model.Product, error)
+	ByID(context.Context, int64) (model.Product, error)
+	Sell(context.Context, int64, int) (model.Sale, error)
+	AddReview(context.Context, int64, string, int, string) (model.Review, error)
+	Reviews(context.Context, int64) ([]model.Review, error)
+}
+type Server struct {
+	productsv1.UnimplementedProductServiceServer
+	products Products
+}
+
+func New(products Products) *Server { return &Server{products: products} }
+func (s *Server) CreateProduct(ctx context.Context, r *productsv1.CreateProductRequest) (*productsv1.CreateProductResponse, error) {
+	p, e := s.products.Create(ctx, r.GetName(), r.GetPrice(), int(r.GetStock()))
+	if e != nil {
+		return nil, mapError(e)
+	}
+	return &productsv1.CreateProductResponse{Product: productResponse(p)}, nil
+}
+func (s *Server) GetProduct(ctx context.Context, r *productsv1.GetProductRequest) (*productsv1.GetProductResponse, error) {
+	p, e := s.products.ByID(ctx, r.GetProductId())
+	if e != nil {
+		return nil, mapError(e)
+	}
+	return &productsv1.GetProductResponse{Product: productResponse(p)}, nil
+}
+func (s *Server) SellProduct(ctx context.Context, r *productsv1.SellProductRequest) (*productsv1.SellProductResponse, error) {
+	sale, e := s.products.Sell(ctx, r.GetProductId(), int(r.GetQuantity()))
+	if e != nil {
+		return nil, mapError(e)
+	}
+	return &productsv1.SellProductResponse{ProductId: sale.ProductID, Quantity: int32(sale.Quantity), Price: sale.Price, StockAfter: int32(sale.StockAfter)}, nil
+}
+func (s *Server) AddReview(ctx context.Context, r *productsv1.AddReviewRequest) (*productsv1.AddReviewResponse, error) {
+	review, e := s.products.AddReview(ctx, r.GetProductId(), r.GetAuthor(), int(r.GetRating()), r.GetComment())
+	if e != nil {
+		return nil, mapError(e)
+	}
+	return &productsv1.AddReviewResponse{Review: reviewResponse(review)}, nil
+}
+func (s *Server) ListReviews(ctx context.Context, r *productsv1.ListReviewsRequest) (*productsv1.ListReviewsResponse, error) {
+	reviews, e := s.products.Reviews(ctx, r.GetProductId())
+	if e != nil {
+		return nil, mapError(e)
+	}
+	response := &productsv1.ListReviewsResponse{}
+	for _, review := range reviews {
+		response.Reviews = append(response.Reviews, reviewResponse(review))
+	}
+	return response, nil
+}
+func productResponse(p model.Product) *productsv1.Product {
+	return &productsv1.Product{Id: p.ID, Name: p.Name, Price: p.Price, Stock: int32(p.Stock)}
+}
+func reviewResponse(r model.Review) *productsv1.Review {
+	return &productsv1.Review{Id: r.ID, ProductId: r.ProductID, Author: r.Author, Rating: int32(r.Rating), Comment: r.Comment, CreatedAt: r.CreatedAt.Format("2006-01-02T15:04:05Z07:00")}
+}
+func mapError(err error) error {
+	switch {
+	case errors.Is(err, service.ErrInvalid):
+		return status.Error(codes.InvalidArgument, err.Error())
+	case errors.Is(err, pgx.ErrNoRows):
+		return status.Error(codes.NotFound, "not found")
+	default:
+		return status.Error(codes.Internal, "internal error")
+	}
+}
