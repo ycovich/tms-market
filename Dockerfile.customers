@@ -1,0 +1,10 @@
+FROM golang:1.25-alpine AS build
+WORKDIR /src
+COPY . .
+RUN cd services/customers && GOWORK=off go build -trimpath -o /out/customers ./cmd/customers
+
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /out/customers /customers
+USER nonroot:nonroot
+EXPOSE 9091
+ENTRYPOINT ["/customers"]

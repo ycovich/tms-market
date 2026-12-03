@@ -5,8 +5,12 @@ package market.customers.v1;
 option go_package = "market/contracts/gen/customers/v1;customersv1";
 
 service CustomerService {
+  rpc CreateCustomer(CreateCustomerRequest) returns (CreateCustomerResponse);
   rpc GetCustomer(GetCustomerRequest) returns (GetCustomerResponse);
 }
+
+message CreateCustomerRequest { string name = 1; }
+message CreateCustomerResponse { Customer customer = 1; }
 
 message GetCustomerRequest { int64 customer_id = 1; }
 message GetCustomerResponse { Customer customer = 1; }

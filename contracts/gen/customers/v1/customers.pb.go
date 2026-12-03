@@ -21,6 +21,94 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type CreateCustomerRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateCustomerRequest) Reset() {
+	*x = CreateCustomerRequest{}
+	mi := &file_proto_customers_v1_customers_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateCustomerRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateCustomerRequest) ProtoMessage() {}
+
+func (x *CreateCustomerRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_customers_v1_customers_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateCustomerRequest.ProtoReflect.Descriptor instead.
+func (*CreateCustomerRequest) Descriptor() ([]byte, []int) {
+	return file_proto_customers_v1_customers_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *CreateCustomerRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type CreateCustomerResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Customer      *Customer              `protobuf:"bytes,1,opt,name=customer,proto3" json:"customer,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateCustomerResponse) Reset() {
+	*x = CreateCustomerResponse{}
+	mi := &file_proto_customers_v1_customers_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateCustomerResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateCustomerResponse) ProtoMessage() {}
+
+func (x *CreateCustomerResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_customers_v1_customers_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateCustomerResponse.ProtoReflect.Descriptor instead.
+func (*CreateCustomerResponse) Descriptor() ([]byte, []int) {
+	return file_proto_customers_v1_customers_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *CreateCustomerResponse) GetCustomer() *Customer {
+	if x != nil {
+		return x.Customer
+	}
+	return nil
+}
+
 type GetCustomerRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	CustomerId    int64                  `protobuf:"varint,1,opt,name=customer_id,json=customerId,proto3" json:"customer_id,omitempty"`
@@ -30,7 +118,7 @@ type GetCustomerRequest struct {
 
 func (x *GetCustomerRequest) Reset() {
 	*x = GetCustomerRequest{}
-	mi := &file_proto_customers_v1_customers_proto_msgTypes[0]
+	mi := &file_proto_customers_v1_customers_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -42,7 +130,7 @@ func (x *GetCustomerRequest) String() string {
 func (*GetCustomerRequest) ProtoMessage() {}
 
 func (x *GetCustomerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_customers_v1_customers_proto_msgTypes[0]
+	mi := &file_proto_customers_v1_customers_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -55,7 +143,7 @@ func (x *GetCustomerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCustomerRequest.ProtoReflect.Descriptor instead.
 func (*GetCustomerRequest) Descriptor() ([]byte, []int) {
-	return file_proto_customers_v1_customers_proto_rawDescGZIP(), []int{0}
+	return file_proto_customers_v1_customers_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *GetCustomerRequest) GetCustomerId() int64 {
@@ -74,7 +162,7 @@ type GetCustomerResponse struct {
 
 func (x *GetCustomerResponse) Reset() {
 	*x = GetCustomerResponse{}
-	mi := &file_proto_customers_v1_customers_proto_msgTypes[1]
+	mi := &file_proto_customers_v1_customers_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -86,7 +174,7 @@ func (x *GetCustomerResponse) String() string {
 func (*GetCustomerResponse) ProtoMessage() {}
 
 func (x *GetCustomerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_customers_v1_customers_proto_msgTypes[1]
+	mi := &file_proto_customers_v1_customers_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -99,7 +187,7 @@ func (x *GetCustomerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCustomerResponse.ProtoReflect.Descriptor instead.
 func (*GetCustomerResponse) Descriptor() ([]byte, []int) {
-	return file_proto_customers_v1_customers_proto_rawDescGZIP(), []int{1}
+	return file_proto_customers_v1_customers_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *GetCustomerResponse) GetCustomer() *Customer {
@@ -119,7 +207,7 @@ type Customer struct {
 
 func (x *Customer) Reset() {
 	*x = Customer{}
-	mi := &file_proto_customers_v1_customers_proto_msgTypes[2]
+	mi := &file_proto_customers_v1_customers_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -131,7 +219,7 @@ func (x *Customer) String() string {
 func (*Customer) ProtoMessage() {}
 
 func (x *Customer) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_customers_v1_customers_proto_msgTypes[2]
+	mi := &file_proto_customers_v1_customers_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -144,7 +232,7 @@ func (x *Customer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Customer.ProtoReflect.Descriptor instead.
 func (*Customer) Descriptor() ([]byte, []int) {
-	return file_proto_customers_v1_customers_proto_rawDescGZIP(), []int{2}
+	return file_proto_customers_v1_customers_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *Customer) GetId() int64 {
@@ -165,7 +253,11 @@ var File_proto_customers_v1_customers_proto protoreflect.FileDescriptor
 
 const file_proto_customers_v1_customers_proto_rawDesc = "" +
 	"\n" +
-	"\"proto/customers/v1/customers.proto\x12\x13market.customers.v1\"5\n" +
+	"\"proto/customers/v1/customers.proto\x12\x13market.customers.v1\"+\n" +
+	"\x15CreateCustomerRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\"S\n" +
+	"\x16CreateCustomerResponse\x129\n" +
+	"\bcustomer\x18\x01 \x01(\v2\x1d.market.customers.v1.CustomerR\bcustomer\"5\n" +
 	"\x12GetCustomerRequest\x12\x1f\n" +
 	"\vcustomer_id\x18\x01 \x01(\x03R\n" +
 	"customerId\"P\n" +
@@ -173,8 +265,9 @@ const file_proto_customers_v1_customers_proto_rawDesc = "" +
 	"\bcustomer\x18\x01 \x01(\v2\x1d.market.customers.v1.CustomerR\bcustomer\".\n" +
 	"\bCustomer\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name2s\n" +
-	"\x0fCustomerService\x12`\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name2\xde\x01\n" +
+	"\x0fCustomerService\x12i\n" +
+	"\x0eCreateCustomer\x12*.market.customers.v1.CreateCustomerRequest\x1a+.market.customers.v1.CreateCustomerResponse\x12`\n" +
 	"\vGetCustomer\x12'.market.customers.v1.GetCustomerRequest\x1a(.market.customers.v1.GetCustomerResponseB/Z-market/contracts/gen/customers/v1;customersv1b\x06proto3"
 
 var (
@@ -189,21 +282,26 @@ func file_proto_customers_v1_customers_proto_rawDescGZIP() []byte {
 	return file_proto_customers_v1_customers_proto_rawDescData
 }
 
-var file_proto_customers_v1_customers_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_proto_customers_v1_customers_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_proto_customers_v1_customers_proto_goTypes = []any{
-	(*GetCustomerRequest)(nil),  // 0: market.customers.v1.GetCustomerRequest
-	(*GetCustomerResponse)(nil), // 1: market.customers.v1.GetCustomerResponse
-	(*Customer)(nil),            // 2: market.customers.v1.Customer
+	(*CreateCustomerRequest)(nil),  // 0: market.customers.v1.CreateCustomerRequest
+	(*CreateCustomerResponse)(nil), // 1: market.customers.v1.CreateCustomerResponse
+	(*GetCustomerRequest)(nil),     // 2: market.customers.v1.GetCustomerRequest
+	(*GetCustomerResponse)(nil),    // 3: market.customers.v1.GetCustomerResponse
+	(*Customer)(nil),               // 4: market.customers.v1.Customer
 }
 var file_proto_customers_v1_customers_proto_depIdxs = []int32{
-	2, // 0: market.customers.v1.GetCustomerResponse.customer:type_name -> market.customers.v1.Customer
-	0, // 1: market.customers.v1.CustomerService.GetCustomer:input_type -> market.customers.v1.GetCustomerRequest
-	1, // 2: market.customers.v1.CustomerService.GetCustomer:output_type -> market.customers.v1.GetCustomerResponse
-	2, // [2:3] is the sub-list for method output_type
-	1, // [1:2] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	4, // 0: market.customers.v1.CreateCustomerResponse.customer:type_name -> market.customers.v1.Customer
+	4, // 1: market.customers.v1.GetCustomerResponse.customer:type_name -> market.customers.v1.Customer
+	0, // 2: market.customers.v1.CustomerService.CreateCustomer:input_type -> market.customers.v1.CreateCustomerRequest
+	2, // 3: market.customers.v1.CustomerService.GetCustomer:input_type -> market.customers.v1.GetCustomerRequest
+	1, // 4: market.customers.v1.CustomerService.CreateCustomer:output_type -> market.customers.v1.CreateCustomerResponse
+	3, // 5: market.customers.v1.CustomerService.GetCustomer:output_type -> market.customers.v1.GetCustomerResponse
+	4, // [4:6] is the sub-list for method output_type
+	2, // [2:4] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_proto_customers_v1_customers_proto_init() }
@@ -217,7 +315,7 @@ func file_proto_customers_v1_customers_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_customers_v1_customers_proto_rawDesc), len(file_proto_customers_v1_customers_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

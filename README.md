@@ -29,6 +29,7 @@ internal/
 | [`internal/customers`](internal/customers) | [`internal/customers/readme`](internal/customers/readme/README.md) |
 | [`internal/products`](internal/products) | [`internal/products/readme`](internal/products/readme/README.md) |
 | [`internal/orders`](internal/orders) | [`internal/orders/readme`](internal/orders/readme/README.md) |
+| [`services/customers/internal/service`](services/customers/internal/service) | [`services/customers/internal/service/readme`](services/customers/internal/service/readme/README.md) |
 
 ## Запуск
 
