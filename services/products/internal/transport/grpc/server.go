@@ -18,7 +18,7 @@ type Products interface {
 	ByID(context.Context, int64) (model.Product, error)
 	Sell(context.Context, int64, int) (model.Sale, error)
 	AddReview(context.Context, int64, string, int, string) (model.Review, error)
-	Reviews(context.Context, int64) ([]model.Review, error)
+	Reviews(context.Context, int64, int, int64) ([]model.Review, int64, error)
 	Reserve(context.Context, string, []model.ReservationLine) (model.Reservation, error)
 	Confirm(context.Context, string) error
 	Release(context.Context, string) error
@@ -58,11 +58,11 @@ func (s *Server) AddReview(ctx context.Context, r *productsv1.AddReviewRequest) 
 	return &productsv1.AddReviewResponse{Review: reviewResponse(review)}, nil
 }
 func (s *Server) ListReviews(ctx context.Context, r *productsv1.ListReviewsRequest) (*productsv1.ListReviewsResponse, error) {
-	reviews, e := s.products.Reviews(ctx, r.GetProductId())
+	reviews, total, e := s.products.Reviews(ctx, r.GetProductId(), int(r.GetLimit()), r.GetOffset())
 	if e != nil {
 		return nil, mapError(e)
 	}
-	response := &productsv1.ListReviewsResponse{}
+	response := &productsv1.ListReviewsResponse{Total: total}
 	for _, review := range reviews {
 		response.Reviews = append(response.Reviews, reviewResponse(review))
 	}
@@ -78,6 +78,10 @@ func mapError(err error) error {
 	switch {
 	case errors.Is(err, service.ErrInvalid):
 		return status.Error(codes.InvalidArgument, err.Error())
+	case errors.Is(err, service.ErrConflict):
+		return status.Error(codes.AlreadyExists, err.Error())
+	case errors.Is(err, model.ErrInsufficientStock), errors.Is(err, model.ErrReservationExpired):
+		return status.Error(codes.FailedPrecondition, err.Error())
 	case errors.Is(err, pgx.ErrNoRows):
 		return status.Error(codes.NotFound, "not found")
 	default:

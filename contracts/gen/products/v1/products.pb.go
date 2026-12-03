@@ -516,6 +516,8 @@ func (x *AddReviewResponse) GetReview() *Review {
 type ListReviewsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ProductId     int64                  `protobuf:"varint,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	Limit         int32                  `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
+	Offset        int64                  `protobuf:"varint,3,opt,name=offset,proto3" json:"offset,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -557,9 +559,24 @@ func (x *ListReviewsRequest) GetProductId() int64 {
 	return 0
 }
 
+func (x *ListReviewsRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+func (x *ListReviewsRequest) GetOffset() int64 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
 type ListReviewsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Reviews       []*Review              `protobuf:"bytes,1,rep,name=reviews,proto3" json:"reviews,omitempty"`
+	Total         int64                  `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -599,6 +616,13 @@ func (x *ListReviewsResponse) GetReviews() []*Review {
 		return x.Reviews
 	}
 	return nil
+}
+
+func (x *ListReviewsResponse) GetTotal() int64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
 }
 
 type Review struct {
@@ -1144,12 +1168,15 @@ const file_proto_products_v1_products_proto_rawDesc = "" +
 	"\x06rating\x18\x03 \x01(\x05R\x06rating\x12\x18\n" +
 	"\acomment\x18\x04 \x01(\tR\acomment\"G\n" +
 	"\x11AddReviewResponse\x122\n" +
-	"\x06review\x18\x01 \x01(\v2\x1a.market.products.v1.ReviewR\x06review\"3\n" +
+	"\x06review\x18\x01 \x01(\v2\x1a.market.products.v1.ReviewR\x06review\"a\n" +
 	"\x12ListReviewsRequest\x12\x1d\n" +
 	"\n" +
-	"product_id\x18\x01 \x01(\x03R\tproductId\"K\n" +
+	"product_id\x18\x01 \x01(\x03R\tproductId\x12\x14\n" +
+	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12\x16\n" +
+	"\x06offset\x18\x03 \x01(\x03R\x06offset\"a\n" +
 	"\x13ListReviewsResponse\x124\n" +
-	"\areviews\x18\x01 \x03(\v2\x1a.market.products.v1.ReviewR\areviews\"\xa0\x01\n" +
+	"\areviews\x18\x01 \x03(\v2\x1a.market.products.v1.ReviewR\areviews\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x03R\x05total\"\xa0\x01\n" +
 	"\x06Review\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +

@@ -24,8 +24,8 @@ message SellProductRequest { int64 product_id = 1; int32 quantity = 2; }
 message SellProductResponse { int64 product_id = 1; int32 quantity = 2; int64 price = 3; int32 stock_after = 4; }
 message AddReviewRequest { int64 product_id = 1; string author = 2; int32 rating = 3; string comment = 4; }
 message AddReviewResponse { Review review = 1; }
-message ListReviewsRequest { int64 product_id = 1; }
-message ListReviewsResponse { repeated Review reviews = 1; }
+message ListReviewsRequest { int64 product_id = 1; int32 limit = 2; int64 offset = 3; }
+message ListReviewsResponse { repeated Review reviews = 1; int64 total = 2; }
 message Review { string id = 1; int64 product_id = 2; string author = 3; int32 rating = 4; string comment = 5; string created_at = 6; }
 message StockLine { int64 product_id = 1; int32 quantity = 2; }
 message ReserveStockRequest { string idempotency_key = 1; repeated StockLine lines = 2; }

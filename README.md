@@ -1,69 +1,120 @@
-# Market
+# market
 
-Это учебный интернет-магазин на Go. В предыдущих коммитах он рос как обычный слоистый монолит: сначала появился каталог, затем покупатели и заказы.
-
-На этапе модульного монолита код распределили по трём областям.
+Go monorepo, который показывает evolution из Git history:
 
 ```text
-internal/
-  products/    товары и остатки
-  customers/   покупатели
-  orders/      оформление заказов
-  httpapi/     внешний HTTP API
-  store/       запуск миграций
+monolith → modular monolith → independent microservices
 ```
 
-Внутри каждой области находятся свои модели, работа с базой и правила. Области общаются через небольшие интерфейсы. Например, заказы не знают, как устроено хранение товаров: им достаточно операции списания остатка.
+Final HEAD содержит только microservices. Monolith и modular-monolith stages остаются в предыдущих commits.
 
-Это уже модульный монолит, потому что у кода появились явные границы. Но приложение по-прежнему:
+## Структура
 
-- собирается в один исполняемый файл;
-- запускается одним процессом;
-- использует одну базу PostgreSQL;
-- оформляет заказ одной транзакцией.
+```text
+market/
+  contracts/                  standalone protobuf module
+  shared/                     narrow infrastructure module
+  services/
+    backoffice/               HTTP gateway
+    customers/                customers gRPC service
+    products/                 products, Redis, MongoDB, reservations
+    orders/                   distributed order workflow
+  deploy/
+  go.work
+```
 
-## Как оформляется заказ с резервом
+Каждый domain service имеет собственные `go.mod`, `cmd`, `internal` layers, migrations, tests и PostgreSQL database. `backoffice` — исключение: это stateless HTTP gateway с `cmd`, gRPC clients и HTTP transport.
 
-У сервисов `orders` и `products` отдельные базы. `orders` хранит заказ, а `products` решает, хватает ли товара, и меняет доступный остаток у себя.
+Services не импортируют код друг друга. Общими являются только:
 
-Покупатель заказывает две пачки чая из пяти. После проверки покупателя `orders` вызывает `ReserveStock` по gRPC и передаёт ключ запроса, товар и количество. `products` одной транзакцией уменьшает доступный остаток с пяти до трёх и записывает резерв. В ответе приходят ID резерва и цены на момент резервирования. [Вызов из `orders`](services/orders/internal/client/products.go) · [Запись резерва](services/products/internal/repository/reservation.go)
+- `market/contracts` — versioned gRPC contracts;
+- `market/shared` — logger, PostgreSQL connection, migration runner и gRPC health helper.
 
-`orders` считает сумму по этим ценам, сохраняет заказ в состоянии `pending` и подтверждает резерв по его ID. При подтверждении остаток остаётся равным трём. После подтверждения заказ переходит в `created`. Если сохранение или подтверждение завершится ошибкой, `orders` попытается освободить резерв. При освобождении две пачки снова доступны для покупки. [Оформление заказа](services/orders/internal/service/create.go)
+## История развития
 
-Если ответ на `ReserveStock` потерялся до сохранения заказа, при повторе с тем же ключом `products` вернёт уже записанный резерв. Остаток по-прежнему равен трём. Если заказ уже сохранён, `orders` вернёт найденную запись. [Поиск резерва по ключу](services/products/internal/service/reserve.go)
+| Commit | Что меняется |
+|---|---|
+| `Initial market monolith` | один HTTP process, PostgreSQL и atomic order transaction |
+| `Introduce modular monolith` | products, customers и orders получают ownership и interfaces |
+| `Add gRPC contracts module` | `.proto` и generated code выделяются в отдельный module |
+| `Extract customers service` | первым из monolith выходит customers service |
+| `Extract products service with Redis and MongoDB` | products получает отдельный process, database, cache и reviews |
+| `Extract orders service` | orders переходит на gRPC clients к customers и products |
+| `Add backoffice gateway and service deployment` | внешний HTTP API переезжает в gateway, появляется Compose topology |
+| `Add stock reservation workflow` | distributed order использует additive migrations и reserve/confirm/release |
+| `Harden services and remove legacy runtime` | recovery, readiness, migration ledger, cleanup и final microservices-only HEAD |
+
+```sh
+git log --reverse --oneline
+```
 
 ## Документация сервисного слоя
 
 | Пакет | Документация |
 |---|---|
-| [`internal/customers`](internal/customers) | [`internal/customers/readme`](internal/customers/readme/README.md) |
-| [`internal/products`](internal/products) | [`internal/products/readme`](internal/products/readme/README.md) |
-| [`internal/orders`](internal/orders) | [`internal/orders/readme`](internal/orders/readme/README.md) |
 | [`services/customers/internal/service`](services/customers/internal/service) | [`services/customers/internal/service/readme`](services/customers/internal/service/readme/README.md) |
 | [`services/products/internal/service`](services/products/internal/service) | [`services/products/internal/service/readme`](services/products/internal/service/readme/README.md) |
 | [`services/orders/internal/service`](services/orders/internal/service) | [`services/orders/internal/service/readme`](services/orders/internal/service/readme/README.md) |
 
 ## Запуск
 
-Создайте файл `deploy/.env`:
-
-```text
-POSTGRES_PASSWORD=market
+```sh
+cp deploy/env.example deploy/.env
+make services-up
+curl localhost:8081/healthz
+curl localhost:8081/readyz
 ```
 
-Затем выполните:
+Deployment запускает:
+
+- отдельные PostgreSQL databases для customers, products и orders;
+- Redis для product cache;
+- MongoDB для reviews;
+- customers, products и orders gRPC services;
+- backoffice HTTP gateway.
+
+Internal gRPC ports доступны только внутри Docker network. Plaintext transport предназначен только для local teaching environment.
+
+## HTTP API
+
+- `POST /customers`;
+- `GET /customers/{id}`;
+- `POST /products`;
+- `GET /products/{id}`;
+- `POST /products/{id}/reviews`;
+- `GET /products/{id}/reviews?limit=20&offset=0`;
+- `POST /orders`;
+- `GET /orders/{id}`;
+- `GET /healthz`;
+- `GET /readyz`.
+
+Prices and totals are integer kopecks.
+
+## Как оформляется заказ с резервом
+
+У сервисов `orders` и `products` отдельные базы. `orders` хранит состояние заказа, а `products` управляет доступным остатком. Когда покупатель заказывает две пачки чая из пяти, оформление проходит четыре шага.
+
+| Шаг | Что меняется |
+| --- | --- |
+| `Claim` | `orders` сохраняет заказ в состоянии `pending` вместе с товарами, количеством и ключом запроса. Ключ позволяет найти тот же заказ при повторе. Все пять пачек ещё доступны. |
+| `Reserve` | После проверки покупателя `orders` передаёт тот же ключ, товары и количества в `ReserveStock` по gRPC. `products` одной транзакцией уменьшает доступный остаток до трёх пачек и создаёт резерв на 15 минут. В ответе возвращаются ID резерва и цены на момент резервирования. |
+| `AttachReservation` | `orders` считает сумму по полученным ценам и сохраняет цены, сумму и ID резерва в заказе. Заказ остаётся в состоянии `pending`. |
+| `Confirm` | `orders` отправляет ID резерва в `products`. `products` подтверждает уже отложенные две пачки, поэтому доступный остаток остаётся равным трём. После подтверждения `orders` переводит заказ в `created`. |
+
+Если `products` успел записать резерв, а ответ потерялся, повтор запроса с тем же ключом найдёт заказ в `pending`. Пока ID резерва отсутствует в заказе, `orders` повторяет `ReserveStock`. `products` возвращает действующий резерв по тому же ключу, и остаток остаётся равным трём. Если ID уже сохранён, `orders` продолжает с `Confirm`. [Продолжение заказа](services/orders/internal/service/resume.go) · [Повторное использование резерва](services/products/internal/service/reuse_reservation.go)
+
+Если резерв истёк до подтверждения, фоновая задача `products` освобождает его и возвращает две пачки в доступный остаток. Если клиент повторит оформление после истечения резерва, `orders` попробует зарезервировать те же товары снова при наличии остатков. [Подтверждение заказа](services/orders/internal/service/confirm.go) · [Освобождение резерва](services/products/internal/service/release_expired.go)
+
+[Оформление в `orders`](services/orders/internal/service/reserve_and_confirm.go) · [Транзакция в `products`](services/products/internal/repository/reservation.go)
+
+## Проверка
 
 ```sh
-make up
-curl localhost:8080/healthz
+make test
+make test-integration
+make build
+make generate-proto
+docker compose -f deploy/compose.services.yaml config --quiet
 ```
 
-## Доступные запросы
-
-- `POST /products` — добавить товар;
-- `GET /products/{id}` — получить товар;
-- `POST /customers` — добавить покупателя;
-- `POST /orders` — оформить заказ;
-- `GET /healthz` — проверить, что приложение работает.
-
-Цена и сумма заказа хранятся целыми числами в копейках.
+`make test` runs every module with `GOWORK=off`. `make test-integration` verifies migration adoption and reservation cleanup against real PostgreSQL. Boundary test in `shared/architecture` rejects cross-service imports.

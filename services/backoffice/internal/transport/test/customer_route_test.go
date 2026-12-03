@@ -13,7 +13,7 @@ import (
 func TestCustomerRoute(t *testing.T) {
 	recorder := httptest.NewRecorder()
 	request := httptest.NewRequest(http.MethodGet, "/customers/7", nil)
-	transport.New(customersStub{}, productsStub{}, ordersStub{}).ServeHTTP(recorder, request)
+	transport.New(customersStub{}, productsStub{}, ordersStub{}, nil).ServeHTTP(recorder, request)
 	assert.Equal(t, http.StatusOK, recorder.Code)
 	assert.JSONEq(t, `{"id":7,"name":"Анна"}`, recorder.Body.String())
 }

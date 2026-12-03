@@ -1,6 +1,12 @@
 FROM golang:1.25-alpine AS build
 WORKDIR /src
-COPY . .
+COPY contracts/go.mod contracts/go.sum contracts/
+COPY shared/go.mod shared/go.sum shared/
+COPY services/customers/go.mod services/customers/go.sum services/customers/
+RUN cd services/customers && GOWORK=off go mod download
+COPY contracts contracts
+COPY shared shared
+COPY services/customers services/customers
 RUN cd services/customers && GOWORK=off go build -trimpath -o /out/customers ./cmd/customers
 
 FROM gcr.io/distroless/static-debian12:nonroot

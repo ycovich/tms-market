@@ -1,11 +1,10 @@
 go 1.25.0
 
 use (
-	.
 	./contracts
-	./shared
 	./services/backoffice
 	./services/customers
-	./services/products
 	./services/orders
+	./services/products
+	./shared
 )

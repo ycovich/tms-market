@@ -25,7 +25,7 @@ func (c Products) AddReview(ctx context.Context, r *productsv1.AddReviewRequest)
 	response, err := c.client.AddReview(ctx, r)
 	return response.GetReview(), err
 }
-func (c Products) Reviews(ctx context.Context, id int64) ([]*productsv1.Review, error) {
-	response, err := c.client.ListReviews(ctx, &productsv1.ListReviewsRequest{ProductId: id})
-	return response.GetReviews(), err
+func (c Products) Reviews(ctx context.Context, id int64, limit int32, offset int64) ([]*productsv1.Review, int64, error) {
+	response, err := c.client.ListReviews(ctx, &productsv1.ListReviewsRequest{ProductId: id, Limit: limit, Offset: offset})
+	return response.GetReviews(), response.GetTotal(), err
 }

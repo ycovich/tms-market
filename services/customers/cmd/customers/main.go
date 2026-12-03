@@ -7,12 +7,14 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	customersv1 "market/contracts/gen/customers/v1"
 	customerschema "market/services/customers"
 	"market/services/customers/internal/repository"
 	"market/services/customers/internal/service"
 	customergrpc "market/services/customers/internal/transport/grpc"
+	"market/shared/grpchealth"
 	"market/shared/logger"
 	"market/shared/migration"
 	"market/shared/postgres"
@@ -21,6 +23,15 @@ import (
 )
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		defer cancel()
+		if err := grpchealth.Check(ctx, grpchealth.Loopback(envOr("CUSTOMERS_GRPC_ADDR", ":9091"))); err != nil {
+			os.Exit(1)
+		}
+		return
+	}
+
 	log := logger.New(os.Stdout, "customers")
 	if err := run(log); err != nil {
 		log.Error("customers stopped", "err", err)
@@ -50,6 +61,7 @@ func run(log *slog.Logger) error {
 
 	server := grpcserver.NewServer()
 	customersv1.RegisterCustomerServiceServer(server, customergrpc.New(service.New(repository.NewPostgres(pool))))
+	grpchealth.Register(server, pool.Ping)
 
 	go func() {
 		<-ctx.Done()

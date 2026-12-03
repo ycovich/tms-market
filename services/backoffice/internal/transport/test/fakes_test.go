@@ -8,13 +8,18 @@ import (
 	productsv1 "market/contracts/gen/products/v1"
 )
 
-type customersStub struct{}
+type customersStub struct {
+	byIDErr error
+}
 
 func (customersStub) Create(context.Context, string) (*customersv1.Customer, error) {
 	return nil, nil
 }
 
-func (customersStub) ByID(context.Context, int64) (*customersv1.Customer, error) {
+func (stub customersStub) ByID(context.Context, int64) (*customersv1.Customer, error) {
+	if stub.byIDErr != nil {
+		return nil, stub.byIDErr
+	}
 	return &customersv1.Customer{Id: 7, Name: "Анна"}, nil
 }
 
@@ -32,8 +37,8 @@ func (productsStub) AddReview(context.Context, *productsv1.AddReviewRequest) (*p
 	return nil, nil
 }
 
-func (productsStub) Reviews(context.Context, int64) ([]*productsv1.Review, error) {
-	return nil, nil
+func (productsStub) Reviews(context.Context, int64, int32, int64) ([]*productsv1.Review, int64, error) {
+	return nil, 0, nil
 }
 
 type ordersStub struct{}

@@ -1,5 +1,15 @@
 package model
 
+import (
+	"errors"
+	"time"
+)
+
+var (
+	ErrInsufficientStock  = errors.New("insufficient stock")
+	ErrReservationExpired = errors.New("reservation expired")
+)
+
 type Product struct {
 	ID    int64
 	Name  string
@@ -21,8 +31,10 @@ type ReservationLine struct {
 }
 
 type Reservation struct {
-	ID     string
-	Key    string
-	Status string
-	Lines  []ReservationLine
+	ID          string
+	Key         string
+	RequestHash string
+	ExpiresAt   time.Time
+	Status      string
+	Lines       []ReservationLine
 }

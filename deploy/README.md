@@ -1,9 +1,22 @@
 # deploy
 
-Для local запуска создайте `deploy/.env`:
+Создайте local environment file:
 
-```text
-POSTGRES_PASSWORD=market
+```sh
+cp deploy/env.example deploy/.env
 ```
 
-`make up` запускает PostgreSQL и monolith. `make down` оставляет database data в volume.
+Запуск microservices:
+
+```sh
+make services-up
+curl localhost:8081/readyz
+```
+
+Остановка:
+
+```sh
+make services-down
+```
+
+Compose запускает отдельные PostgreSQL databases для customers, products и orders, Redis, MongoDB, три gRPC services и backoffice HTTP gateway.

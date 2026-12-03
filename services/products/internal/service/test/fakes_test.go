@@ -8,8 +8,11 @@ import (
 )
 
 type productsFake struct {
-	product model.Product
-	sold    bool
+	product     model.Product
+	sold        bool
+	reservation *model.Reservation
+	expired     []string
+	released    []string
 }
 
 func (f *productsFake) Create(_ context.Context, product *model.Product) error {
@@ -27,20 +30,42 @@ func (f *productsFake) Sell(_ context.Context, productID int64, quantity int) (m
 	return model.Sale{ProductID: productID, Quantity: quantity, Price: 500, StockAfter: 2}, nil
 }
 
-func (f *productsFake) Reserve(context.Context, *model.Reservation) error {
+func (f *productsFake) Reserve(_ context.Context, reservation *model.Reservation) error {
+	for index := range reservation.Lines {
+		reservation.Lines[index].Price = 500
+	}
+	f.reservation = reservation
 	return nil
 }
 
 func (f *productsFake) ReservationByKey(context.Context, string) (model.Reservation, error) {
-	return model.Reservation{}, errors.New("not found")
+	if f.reservation == nil {
+		return model.Reservation{}, errors.New("not found")
+	}
+	return *f.reservation, nil
 }
 
 func (f *productsFake) Confirm(context.Context, string) error {
 	return nil
 }
 
-func (f *productsFake) Release(context.Context, string) ([]int64, error) {
-	return nil, nil
+func (f *productsFake) Release(_ context.Context, reservationID string) ([]int64, error) {
+	f.released = append(f.released, reservationID)
+	return []int64{1}, nil
+}
+
+func (f *productsFake) ReleaseExpired(_ context.Context, reservationID string) ([]int64, error) {
+	f.released = append(f.released, reservationID)
+	return []int64{1}, nil
+}
+
+func (f *productsFake) ExpiredReservations(context.Context) ([]string, error) {
+	return f.expired, nil
+}
+
+func (f *productsFake) Reopen(_ context.Context, reservation *model.Reservation) error {
+	f.reservation = reservation
+	return nil
 }
 
 type reviewsFake struct{}
@@ -49,8 +74,8 @@ func (reviewsFake) Create(context.Context, model.Review) error {
 	return nil
 }
 
-func (reviewsFake) ByProduct(context.Context, int64) ([]model.Review, error) {
-	return nil, nil
+func (reviewsFake) ByProduct(context.Context, int64, int, int64) ([]model.Review, int64, error) {
+	return nil, 0, nil
 }
 
 type cacheFake struct {

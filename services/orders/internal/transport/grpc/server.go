@@ -40,16 +40,29 @@ func (s *Server) GetOrder(ctx context.Context, r *ordersv1.GetOrderRequest) (*or
 	return &ordersv1.GetOrderResponse{Order: response(order)}, nil
 }
 func response(order model.Order) *ordersv1.Order {
-	result := &ordersv1.Order{Id: order.ID, CustomerId: order.CustomerID, Status: "created", Total: order.Total}
+	result := &ordersv1.Order{Id: order.ID, CustomerId: order.CustomerID, Status: order.Status, Total: order.Total}
 	for _, line := range order.Lines {
 		result.Lines = append(result.Lines, &ordersv1.OrderLine{ProductId: line.ProductID, Quantity: int32(line.Quantity), Price: line.Price})
 	}
 	return result
 }
 func mapError(err error) error {
+	if code := status.Code(err); code != codes.Unknown {
+		return err
+	}
 	switch {
 	case errors.Is(err, service.ErrInvalid):
 		return status.Error(codes.InvalidArgument, err.Error())
+	case errors.Is(err, service.ErrConflict):
+		return status.Error(codes.AlreadyExists, err.Error())
+	case errors.Is(err, model.ErrCustomerNotFound):
+		return status.Error(codes.NotFound, err.Error())
+	case errors.Is(err, model.ErrInsufficientStock), errors.Is(err, model.ErrReservationExpired):
+		return status.Error(codes.FailedPrecondition, err.Error())
+	case errors.Is(err, service.ErrInProgress), errors.Is(err, model.ErrRemoteUnavailable):
+		return status.Error(codes.Unavailable, err.Error())
+	case errors.Is(err, service.ErrCancelled):
+		return status.Error(codes.FailedPrecondition, err.Error())
 	case errors.Is(err, pgx.ErrNoRows):
 		return status.Error(codes.NotFound, "order not found")
 	default:

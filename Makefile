@@ -1,33 +1,22 @@
-.PHONY: run up down test build build-services services-up services-down generate-proto
+.PHONY: test test-integration build services-up services-down generate-proto
 
-COMPOSE = docker compose -f deploy/compose.yaml
 SERVICES_COMPOSE = docker compose -f deploy/compose.services.yaml
+MODULES = shared contracts services/customers services/products services/orders services/backoffice
 
-run:
-	set -a && . deploy/.env && set +a && go run ./cmd/market
+test:
+	set -e; for module in $(MODULES); do (cd $$module && GOWORK=off go test ./...); done
 
-up:
-	$(COMPOSE) up -d --wait --build
+test-integration:
+	set -e; for module in shared services/products; do (cd $$module && GOWORK=off go test -tags=integration -count=1 ./...); done
 
-down:
-	$(COMPOSE) down
+build:
+	for service in customers products orders backoffice; do (cd services/$$service && GOWORK=off go build -trimpath -o ../../bin/$$service ./cmd/$$service); done
 
 services-up:
-	$(SERVICES_COMPOSE) up -d --build
+	$(SERVICES_COMPOSE) up -d --wait --build
 
 services-down:
 	$(SERVICES_COMPOSE) down
-
-test:
-	go test ./...
-	for service in services/customers services/products services/orders services/backoffice; do (cd $$service && GOWORK=off go test ./...); done
-	(cd contracts && GOWORK=off go test ./...)
-
-build:
-	go build -trimpath -o bin/market ./cmd/market
-
-build-services:
-	for service in services/customers services/products services/orders services/backoffice; do (cd $$service && GOWORK=off go build -trimpath -o ../../bin/$$(basename $$service) ./cmd/$$(basename $$service)); done
 
 generate-proto:
 	cd contracts && protoc --go_out=. --go_opt=module=market/contracts --go-grpc_out=. --go-grpc_opt=module=market/contracts proto/customers/v1/customers.proto proto/products/v1/products.proto proto/orders/v1/orders.proto

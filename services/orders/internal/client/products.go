@@ -2,9 +2,13 @@ package client
 
 import (
 	"context"
+	"fmt"
 
 	productsv1 "market/contracts/gen/products/v1"
 	"market/services/orders/internal/model"
+
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 type Products struct {
@@ -29,7 +33,10 @@ func (c Products) Reserve(ctx context.Context, key string, lines []model.Line) (
 
 	response, err := c.client.ReserveStock(ctx, request)
 	if err != nil {
-		return model.Reservation{}, err
+		if status.Code(err) == codes.FailedPrecondition {
+			return model.Reservation{}, model.ErrInsufficientStock
+		}
+		return model.Reservation{}, fmt.Errorf("%w: %v", model.ErrRemoteUnavailable, err)
 	}
 
 	reservation := model.Reservation{ID: response.GetReservation().GetId()}
@@ -45,10 +52,11 @@ func (c Products) Reserve(ctx context.Context, key string, lines []model.Line) (
 
 func (c Products) Confirm(ctx context.Context, reservationID string) error {
 	_, err := c.client.ConfirmReservation(ctx, &productsv1.ConfirmReservationRequest{ReservationId: reservationID})
-	return err
-}
-
-func (c Products) Release(ctx context.Context, reservationID string) error {
-	_, err := c.client.ReleaseReservation(ctx, &productsv1.ReleaseReservationRequest{ReservationId: reservationID})
-	return err
+	if err == nil {
+		return nil
+	}
+	if status.Code(err) == codes.FailedPrecondition {
+		return model.ErrReservationExpired
+	}
+	return fmt.Errorf("%w: %v", model.ErrRemoteUnavailable, err)
 }

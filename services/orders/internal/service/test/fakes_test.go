@@ -2,33 +2,40 @@ package test
 
 import (
 	"context"
+	"errors"
 
 	"market/services/orders/internal/model"
-
-	"github.com/jackc/pgx/v5"
 )
 
 type repositoryFake struct {
-	created model.Order
+	order   model.Order
+	claimed bool
 }
 
-func (f *repositoryFake) Create(_ context.Context, order *model.Order) error {
-	order.ID = 10
-	f.created = *order
+func (f *repositoryFake) Claim(_ context.Context, order *model.Order) (bool, error) {
+	if !f.claimed {
+		order.ID = 10
+		order.Status = "pending"
+		f.order = *order
+		f.claimed = true
+		return true, nil
+	}
+	*order = f.order
+	return false, nil
+}
+
+func (f *repositoryFake) AttachReservation(_ context.Context, order *model.Order) error {
+	f.order = *order
 	return nil
 }
 
 func (f *repositoryFake) SetStatus(_ context.Context, _ int64, status string) error {
-	f.created.Status = status
+	f.order.Status = status
 	return nil
 }
 
 func (f *repositoryFake) ByID(context.Context, int64) (model.Order, error) {
-	return f.created, nil
-}
-
-func (f *repositoryFake) ByKey(context.Context, string) (model.Order, error) {
-	return model.Order{}, pgx.ErrNoRows
+	return f.order, nil
 }
 
 type customersFake struct{}
@@ -37,9 +44,17 @@ func (customersFake) Exists(context.Context, int64) error {
 	return nil
 }
 
-type productsFake struct{}
+type productsFake struct {
+	confirmErr   error
+	reserveErr   error
+	reserveCalls int
+}
 
-func (productsFake) Reserve(_ context.Context, _ string, lines []model.Line) (model.Reservation, error) {
+func (f *productsFake) Reserve(_ context.Context, _ string, lines []model.Line) (model.Reservation, error) {
+	f.reserveCalls++
+	if f.reserveErr != nil {
+		return model.Reservation{}, f.reserveErr
+	}
 	reserved := append([]model.Line(nil), lines...)
 	for index := range reserved {
 		reserved[index].Price = 500
@@ -47,10 +62,23 @@ func (productsFake) Reserve(_ context.Context, _ string, lines []model.Line) (mo
 	return model.Reservation{ID: "reservation-1", Lines: reserved}, nil
 }
 
-func (productsFake) Confirm(context.Context, string) error {
-	return nil
+func (f *productsFake) Confirm(context.Context, string) error {
+	return f.confirmErr
 }
 
-func (productsFake) Release(context.Context, string) error {
-	return nil
+type expiredProductsFake struct {
+	productsFake
+	confirmCalls int
+}
+
+func (f *expiredProductsFake) Confirm(context.Context, string) error {
+	f.confirmCalls++
+	switch f.confirmCalls {
+	case 1:
+		return errors.New("connection lost")
+	case 2:
+		return model.ErrReservationExpired
+	default:
+		return nil
+	}
 }

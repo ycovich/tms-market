@@ -12,7 +12,8 @@ import (
 
 func TestCreateUsesReservationPrices(t *testing.T) {
 	repository := &repositoryFake{}
-	service := orderservice.New(repository, customersFake{}, productsFake{})
+	products := &productsFake{}
+	service := orderservice.New(repository, customersFake{}, products)
 
 	order, err := service.Create(t.Context(), 7, "request-1", []model.Line{{ProductID: 3, Quantity: 2}})
 

@@ -2,6 +2,8 @@ package service
 
 import (
 	"context"
+	"errors"
+	"sort"
 
 	"market/services/orders/internal/model"
 )
@@ -15,39 +17,41 @@ func (s *Service) Create(
 	if customerID <= 0 || key == "" || len(requested) == 0 {
 		return model.Order{}, ErrInvalid
 	}
-	if existing, err := s.repository.ByKey(ctx, key); err == nil {
-		return existing, nil
-	}
-	if err := s.customers.Exists(ctx, customerID); err != nil {
-		return model.Order{}, err
+	requested = append([]model.Line(nil), requested...)
+	sort.Slice(requested, func(i, j int) bool { return requested[i].ProductID < requested[j].ProductID })
+	for i, line := range requested {
+		if line.ProductID <= 0 || line.Quantity <= 0 {
+			return model.Order{}, ErrInvalid
+		}
+		if i > 0 && requested[i-1].ProductID == line.ProductID {
+			return model.Order{}, ErrInvalid
+		}
 	}
 
-	reservation, err := s.products.Reserve(ctx, key, requested)
+	order := model.Order{
+		CustomerID:  customerID,
+		Key:         key,
+		RequestHash: requestHash(customerID, requested),
+		Lines:       requested,
+	}
+	desiredHash := order.RequestHash
+	claimed, err := s.repository.Claim(ctx, &order)
 	if err != nil {
 		return model.Order{}, err
 	}
-	order := model.Order{
-		CustomerID:    customerID,
-		Key:           key,
-		ReservationID: reservation.ID,
-		Status:        "pending",
-		Lines:         reservation.Lines,
+	if !claimed {
+		if order.RequestHash != desiredHash {
+			return model.Order{}, ErrConflict
+		}
+		return s.resume(ctx, order)
 	}
-	for _, line := range order.Lines {
-		order.Total += line.Price * int64(line.Quantity)
-	}
-	if err = s.repository.Create(ctx, &order); err != nil {
-		_ = s.products.Release(ctx, reservation.ID)
+
+	if err = s.customers.Exists(ctx, customerID); err != nil {
+		if errors.Is(err, model.ErrCustomerNotFound) {
+			_ = s.repository.SetStatus(ctx, order.ID, "cancelled")
+		}
 		return model.Order{}, err
 	}
-	if err = s.products.Confirm(ctx, reservation.ID); err != nil {
-		_ = s.products.Release(ctx, reservation.ID)
-		_ = s.repository.SetStatus(ctx, order.ID, "cancelled")
-		return model.Order{}, err
-	}
-	if err = s.repository.SetStatus(ctx, order.ID, "created"); err != nil {
-		return model.Order{}, err
-	}
-	order.Status = "created"
-	return order, nil
+
+	return s.reserveAndConfirm(ctx, order)
 }

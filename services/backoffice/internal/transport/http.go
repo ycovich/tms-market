@@ -10,6 +10,7 @@ import (
 	productsv1 "market/contracts/gen/products/v1"
 	"net/http"
 	"strconv"
+	"time"
 )
 
 type Customers interface {
@@ -20,7 +21,7 @@ type Products interface {
 	Create(context.Context, string, int64, int32) (*productsv1.Product, error)
 	ByID(context.Context, int64) (*productsv1.Product, error)
 	AddReview(context.Context, *productsv1.AddReviewRequest) (*productsv1.Review, error)
-	Reviews(context.Context, int64) ([]*productsv1.Review, error)
+	Reviews(context.Context, int64, int32, int64) ([]*productsv1.Review, int64, error)
 }
 type Orders interface {
 	Create(context.Context, *ordersv1.CreateOrderRequest) (*ordersv1.Order, error)
@@ -30,12 +31,14 @@ type Handler struct {
 	customers Customers
 	products  Products
 	orders    Orders
+	ready     func(context.Context) error
 }
 
-func New(customers Customers, products Products, orders Orders) http.Handler {
-	h := &Handler{customers: customers, products: products, orders: orders}
+func New(customers Customers, products Products, orders Orders, ready func(context.Context) error) http.Handler {
+	h := &Handler{customers: customers, products: products, orders: orders, ready: ready}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) })
+	mux.HandleFunc("GET /readyz", h.readiness)
 	mux.HandleFunc("POST /customers", h.createCustomer)
 	mux.HandleFunc("GET /customers/{id}", h.customer)
 	mux.HandleFunc("POST /products", h.createProduct)
@@ -115,8 +118,16 @@ func (h *Handler) reviews(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	value, err := h.products.Reviews(r.Context(), id)
-	writeResult(w, http.StatusOK, map[string]any{"reviews": value}, err)
+	limit, err := strconv.Atoi(r.URL.Query().Get("limit"))
+	if err != nil || limit == 0 {
+		limit = 20
+	}
+	offset, err := strconv.ParseInt(r.URL.Query().Get("offset"), 10, 64)
+	if err != nil {
+		offset = 0
+	}
+	value, total, err := h.products.Reviews(r.Context(), id, int32(limit), offset)
+	writeResult(w, http.StatusOK, map[string]any{"reviews": value, "total": total}, err)
 }
 func (h *Handler) createOrder(w http.ResponseWriter, r *http.Request) {
 	var body orderRequest
@@ -162,6 +173,10 @@ func writeResult(w http.ResponseWriter, success int, value any, err error) {
 		code = http.StatusNotFound
 	case codes.FailedPrecondition:
 		code = http.StatusConflict
+	case codes.AlreadyExists:
+		code = http.StatusConflict
+	case codes.Unavailable:
+		code = http.StatusServiceUnavailable
 	}
 	writeJSON(w, code, map[string]string{"error": status.Convert(err).Message()})
 }
@@ -169,4 +184,16 @@ func writeJSON(w http.ResponseWriter, code int, value any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(code)
 	_ = json.NewEncoder(w).Encode(value)
+}
+
+func (h *Handler) readiness(w http.ResponseWriter, r *http.Request) {
+	if h.ready != nil {
+		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+		defer cancel()
+		if err := h.ready(ctx); err != nil {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "not ready"})
+			return
+		}
+	}
+	w.WriteHeader(http.StatusOK)
 }
