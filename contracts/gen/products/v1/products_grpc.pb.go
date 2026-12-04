@@ -24,6 +24,7 @@ const (
 	ProductService_SellProduct_FullMethodName        = "/market.products.v1.ProductService/SellProduct"
 	ProductService_AddReview_FullMethodName          = "/market.products.v1.ProductService/AddReview"
 	ProductService_ListReviews_FullMethodName        = "/market.products.v1.ProductService/ListReviews"
+	ProductService_StreamReviews_FullMethodName      = "/market.products.v1.ProductService/StreamReviews"
 	ProductService_ReserveStock_FullMethodName       = "/market.products.v1.ProductService/ReserveStock"
 	ProductService_ConfirmReservation_FullMethodName = "/market.products.v1.ProductService/ConfirmReservation"
 	ProductService_ReleaseReservation_FullMethodName = "/market.products.v1.ProductService/ReleaseReservation"
@@ -38,6 +39,7 @@ type ProductServiceClient interface {
 	SellProduct(ctx context.Context, in *SellProductRequest, opts ...grpc.CallOption) (*SellProductResponse, error)
 	AddReview(ctx context.Context, in *AddReviewRequest, opts ...grpc.CallOption) (*AddReviewResponse, error)
 	ListReviews(ctx context.Context, in *ListReviewsRequest, opts ...grpc.CallOption) (*ListReviewsResponse, error)
+	StreamReviews(ctx context.Context, in *StreamReviewsRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[Review], error)
 	ReserveStock(ctx context.Context, in *ReserveStockRequest, opts ...grpc.CallOption) (*ReserveStockResponse, error)
 	ConfirmReservation(ctx context.Context, in *ConfirmReservationRequest, opts ...grpc.CallOption) (*ConfirmReservationResponse, error)
 	ReleaseReservation(ctx context.Context, in *ReleaseReservationRequest, opts ...grpc.CallOption) (*ReleaseReservationResponse, error)
@@ -101,6 +103,25 @@ func (c *productServiceClient) ListReviews(ctx context.Context, in *ListReviewsR
 	return out, nil
 }
 
+func (c *productServiceClient) StreamReviews(ctx context.Context, in *StreamReviewsRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[Review], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &ProductService_ServiceDesc.Streams[0], ProductService_StreamReviews_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[StreamReviewsRequest, Review]{ClientStream: stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type ProductService_StreamReviewsClient = grpc.ServerStreamingClient[Review]
+
 func (c *productServiceClient) ReserveStock(ctx context.Context, in *ReserveStockRequest, opts ...grpc.CallOption) (*ReserveStockResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ReserveStockResponse)
@@ -140,6 +161,7 @@ type ProductServiceServer interface {
 	SellProduct(context.Context, *SellProductRequest) (*SellProductResponse, error)
 	AddReview(context.Context, *AddReviewRequest) (*AddReviewResponse, error)
 	ListReviews(context.Context, *ListReviewsRequest) (*ListReviewsResponse, error)
+	StreamReviews(*StreamReviewsRequest, grpc.ServerStreamingServer[Review]) error
 	ReserveStock(context.Context, *ReserveStockRequest) (*ReserveStockResponse, error)
 	ConfirmReservation(context.Context, *ConfirmReservationRequest) (*ConfirmReservationResponse, error)
 	ReleaseReservation(context.Context, *ReleaseReservationRequest) (*ReleaseReservationResponse, error)
@@ -167,6 +189,9 @@ func (UnimplementedProductServiceServer) AddReview(context.Context, *AddReviewRe
 }
 func (UnimplementedProductServiceServer) ListReviews(context.Context, *ListReviewsRequest) (*ListReviewsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListReviews not implemented")
+}
+func (UnimplementedProductServiceServer) StreamReviews(*StreamReviewsRequest, grpc.ServerStreamingServer[Review]) error {
+	return status.Errorf(codes.Unimplemented, "method StreamReviews not implemented")
 }
 func (UnimplementedProductServiceServer) ReserveStock(context.Context, *ReserveStockRequest) (*ReserveStockResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ReserveStock not implemented")
@@ -288,6 +313,17 @@ func _ProductService_ListReviews_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ProductService_StreamReviews_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(StreamReviewsRequest)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(ProductServiceServer).StreamReviews(m, &grpc.GenericServerStream[StreamReviewsRequest, Review]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type ProductService_StreamReviewsServer = grpc.ServerStreamingServer[Review]
+
 func _ProductService_ReserveStock_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ReserveStockRequest)
 	if err := dec(in); err != nil {
@@ -382,6 +418,12 @@ var ProductService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ProductService_ReleaseReservation_Handler,
 		},
 	},
-	Streams:  []grpc.StreamDesc{},
+	Streams: []grpc.StreamDesc{
+		{
+			StreamName:    "StreamReviews",
+			Handler:       _ProductService_StreamReviews_Handler,
+			ServerStreams: true,
+		},
+	},
 	Metadata: "proto/products/v1/products.proto",
 }

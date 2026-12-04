@@ -3,6 +3,7 @@ package transport
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	customersv1 "market/contracts/gen/customers/v1"
@@ -13,6 +14,8 @@ import (
 	"time"
 )
 
+const streamErrorTrailer = "X-Stream-Error"
+
 type Customers interface {
 	Create(context.Context, string) (*customersv1.Customer, error)
 	ByID(context.Context, int64) (*customersv1.Customer, error)
@@ -22,6 +25,7 @@ type Products interface {
 	ByID(context.Context, int64) (*productsv1.Product, error)
 	AddReview(context.Context, *productsv1.AddReviewRequest) (*productsv1.Review, error)
 	Reviews(context.Context, int64, int32, int64) ([]*productsv1.Review, int64, error)
+	StreamReviews(context.Context, int64, func(*productsv1.Review) error) error
 }
 type Orders interface {
 	Create(context.Context, *ordersv1.CreateOrderRequest) (*ordersv1.Order, error)
@@ -45,6 +49,7 @@ func New(customers Customers, products Products, orders Orders, ready func(conte
 	mux.HandleFunc("GET /products/{id}", h.product)
 	mux.HandleFunc("POST /products/{id}/reviews", h.addReview)
 	mux.HandleFunc("GET /products/{id}/reviews", h.reviews)
+	mux.HandleFunc("GET /products/{id}/reviews/stream", h.streamReviews)
 	mux.HandleFunc("POST /orders", h.createOrder)
 	mux.HandleFunc("GET /orders/{id}", h.order)
 	return mux
@@ -128,6 +133,76 @@ func (h *Handler) reviews(w http.ResponseWriter, r *http.Request) {
 	}
 	value, total, err := h.products.Reviews(r.Context(), id, int32(limit), offset)
 	writeResult(w, http.StatusOK, map[string]any{"reviews": value, "total": total}, err)
+}
+func (h *Handler) streamReviews(w http.ResponseWriter, r *http.Request) {
+	id, ok := pathID(w, r)
+	if !ok {
+		return
+	}
+	if _, ok = w.(http.Flusher); !ok {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "streaming is unavailable"})
+		return
+	}
+
+	encoder := json.NewEncoder(w)
+	controller := http.NewResponseController(w)
+	if err := setStreamWriteDeadline(controller, time.Time{}); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "streaming is unavailable"})
+		return
+	}
+	started := false
+	start := func() {
+		w.Header().Set("Content-Type", "application/x-ndjson")
+		w.Header().Set("Trailer", streamErrorTrailer)
+		w.WriteHeader(http.StatusOK)
+		started = true
+	}
+	err := h.products.StreamReviews(r.Context(), id, func(review *productsv1.Review) error {
+		if err := setStreamWriteDeadline(controller, time.Now().Add(15*time.Second)); err != nil {
+			return err
+		}
+		if !started {
+			start()
+		}
+		if err := encoder.Encode(review); err != nil {
+			return err
+		}
+		flushErr := controller.Flush()
+		clearErr := setStreamWriteDeadline(controller, time.Time{})
+		if flushErr != nil {
+			return flushErr
+		}
+		return clearErr
+	})
+	if err != nil {
+		if !started {
+			if deadlineErr := setStreamWriteDeadline(controller, time.Now().Add(15*time.Second)); deadlineErr != nil {
+				writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "streaming is unavailable"})
+				return
+			}
+			writeResult(w, http.StatusOK, nil, err)
+			return
+		}
+		_ = setStreamWriteDeadline(controller, time.Now().Add(15*time.Second))
+		w.Header().Set(streamErrorTrailer, status.Code(err).String())
+		return
+	}
+	if !started {
+		if err = setStreamWriteDeadline(controller, time.Now().Add(15*time.Second)); err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "streaming is unavailable"})
+			return
+		}
+		start()
+		return
+	}
+	_ = setStreamWriteDeadline(controller, time.Now().Add(15*time.Second))
+}
+func setStreamWriteDeadline(controller *http.ResponseController, deadline time.Time) error {
+	err := controller.SetWriteDeadline(deadline)
+	if errors.Is(err, http.ErrNotSupported) {
+		return nil
+	}
+	return err
 }
 func (h *Handler) createOrder(w http.ResponseWriter, r *http.Request) {
 	var body orderRequest

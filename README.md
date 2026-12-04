@@ -42,7 +42,8 @@ git log --reverse --oneline
 4. затем — сервис заказов;
 5. внешний HTTP API переезжает в `backoffice`;
 6. простая транзакция заказа заменяется резервированием товара между сервисами;
-7. старый монолит удаляется, когда больше не нужен.
+7. старый монолит удаляется, когда больше не нужен;
+8. выгрузка отзывов становится потоковой от MongoDB до HTTP-клиента.
 
 Чтобы запустить старый этап, скопируйте хеш нужного коммита из журнала и выполните:
 
@@ -65,6 +66,8 @@ git switch main
 | [`services/customers/internal/service`](services/customers/internal/service) | [`services/customers/internal/service/readme`](services/customers/internal/service/readme/README.md) |
 | [`services/products/internal/service`](services/products/internal/service) | [`services/products/internal/service/readme`](services/products/internal/service/readme/README.md) |
 | [`services/orders/internal/service`](services/orders/internal/service) | [`services/orders/internal/service/readme`](services/orders/internal/service/readme/README.md) |
+
+Потоковая выгрузка отзывов описана рядом с gRPC transport: [`services/products/internal/transport/grpc/README.md`](services/products/internal/transport/grpc/README.md).
 
 ## Что находится в последней версии
 
@@ -157,6 +160,12 @@ curl -X POST localhost:8081/orders \
 
 Цена товара и сумма заказа всегда передаются в копейках, без дробной части.
 
+Потоково выгрузить отзывы товара в формате NDJSON:
+
+```sh
+curl -N localhost:8081/products/1/reviews/stream
+```
+
 ## HTTP API
 
 | Метод | Путь | Назначение |
@@ -166,7 +175,8 @@ curl -X POST localhost:8081/orders \
 | `POST` | `/products` | создать товар |
 | `GET` | `/products/{id}` | получить товар |
 | `POST` | `/products/{id}/reviews` | добавить отзыв |
-| `GET` | `/products/{id}/reviews` | получить отзывы |
+| `GET` | `/products/{id}/reviews` | получить страницу отзывов |
+| `GET` | `/products/{id}/reviews/stream` | выгрузить отзывы потоком NDJSON |
 | `POST` | `/orders` | оформить заказ |
 | `GET` | `/orders/{id}` | получить заказ |
 | `GET` | `/healthz` | проверить, что `backoffice` запущен |
@@ -180,7 +190,7 @@ curl -X POST localhost:8081/orders \
 make test
 ```
 
-Интеграционные тесты сами поднимают временный PostgreSQL через Docker:
+Интеграционные тесты сами поднимают временные PostgreSQL и MongoDB через Docker:
 
 ```sh
 make test-integration

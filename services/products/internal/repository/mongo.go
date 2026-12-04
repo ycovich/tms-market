@@ -89,3 +89,36 @@ func (r MongoReviews) ByProduct(
 	}
 	return reviews, total, nil
 }
+
+func (r MongoReviews) StreamByProduct(
+	ctx context.Context,
+	productID int64,
+	yield func(model.Review) error,
+) error {
+	cursor, err := r.collection.Find(ctx, bson.M{"product_id": productID}, options.Find().
+		SetSort(bson.D{{Key: "created_at", Value: -1}, {Key: "_id", Value: -1}}))
+	if err != nil {
+		return err
+	}
+	defer cursor.Close(ctx)
+
+	for cursor.Next(ctx) {
+		var document reviewDocument
+		if err = cursor.Decode(&document); err != nil {
+			return err
+		}
+		review := model.Review{
+			ID:        document.ID,
+			ProductID: document.ProductID,
+			Author:    document.Author,
+			Rating:    document.Rating,
+			Comment:   document.Comment,
+			CreatedAt: document.CreatedAt,
+		}
+		if err = yield(review); err != nil {
+			return err
+		}
+	}
+
+	return cursor.Err()
+}

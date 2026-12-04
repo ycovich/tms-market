@@ -31,6 +31,7 @@ type Products interface {
 type Reviews interface {
 	Create(ctx context.Context, review model.Review) error
 	ByProduct(ctx context.Context, productID int64, limit int, offset int64) ([]model.Review, int64, error)
+	StreamByProduct(ctx context.Context, productID int64, yield func(model.Review) error) error
 }
 
 type Cache interface {

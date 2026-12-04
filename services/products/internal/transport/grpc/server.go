@@ -9,6 +9,7 @@ import (
 	"market/services/products/internal/service"
 
 	"github.com/jackc/pgx/v5"
+	googlegrpc "google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -19,6 +20,7 @@ type Products interface {
 	Sell(context.Context, int64, int) (model.Sale, error)
 	AddReview(context.Context, int64, string, int, string) (model.Review, error)
 	Reviews(context.Context, int64, int, int64) ([]model.Review, int64, error)
+	StreamReviews(context.Context, int64, func(model.Review) error) error
 	Reserve(context.Context, string, []model.ReservationLine) (model.Reservation, error)
 	Confirm(context.Context, string) error
 	Release(context.Context, string) error
@@ -68,6 +70,15 @@ func (s *Server) ListReviews(ctx context.Context, r *productsv1.ListReviewsReque
 	}
 	return response, nil
 }
+func (s *Server) StreamReviews(r *productsv1.StreamReviewsRequest, stream googlegrpc.ServerStreamingServer[productsv1.Review]) error {
+	err := s.products.StreamReviews(stream.Context(), r.GetProductId(), func(review model.Review) error {
+		return stream.Send(reviewResponse(review))
+	})
+	if err != nil {
+		return mapError(err)
+	}
+	return nil
+}
 func productResponse(p model.Product) *productsv1.Product {
 	return &productsv1.Product{Id: p.ID, Name: p.Name, Price: p.Price, Stock: int32(p.Stock)}
 }
@@ -75,7 +86,14 @@ func reviewResponse(r model.Review) *productsv1.Review {
 	return &productsv1.Review{Id: r.ID, ProductId: r.ProductID, Author: r.Author, Rating: int32(r.Rating), Comment: r.Comment, CreatedAt: r.CreatedAt.Format("2006-01-02T15:04:05Z07:00")}
 }
 func mapError(err error) error {
+	if code := status.Code(err); code != codes.Unknown {
+		return err
+	}
 	switch {
+	case errors.Is(err, context.Canceled):
+		return status.Error(codes.Canceled, err.Error())
+	case errors.Is(err, context.DeadlineExceeded):
+		return status.Error(codes.DeadlineExceeded, err.Error())
 	case errors.Is(err, service.ErrInvalid):
 		return status.Error(codes.InvalidArgument, err.Error())
 	case errors.Is(err, service.ErrConflict):

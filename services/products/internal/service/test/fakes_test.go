@@ -68,7 +68,9 @@ func (f *productsFake) Reopen(_ context.Context, reservation *model.Reservation)
 	return nil
 }
 
-type reviewsFake struct{}
+type reviewsFake struct {
+	reviews []model.Review
+}
 
 func (reviewsFake) Create(context.Context, model.Review) error {
 	return nil
@@ -76,6 +78,15 @@ func (reviewsFake) Create(context.Context, model.Review) error {
 
 func (reviewsFake) ByProduct(context.Context, int64, int, int64) ([]model.Review, int64, error) {
 	return nil, 0, nil
+}
+
+func (f reviewsFake) StreamByProduct(_ context.Context, _ int64, yield func(model.Review) error) error {
+	for _, review := range f.reviews {
+		if err := yield(review); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 type cacheFake struct {

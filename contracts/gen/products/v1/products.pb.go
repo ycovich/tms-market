@@ -1129,6 +1129,50 @@ func (x *ReservationLine) GetPrice() int64 {
 	return 0
 }
 
+type StreamReviewsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProductId     int64                  `protobuf:"varint,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StreamReviewsRequest) Reset() {
+	*x = StreamReviewsRequest{}
+	mi := &file_proto_products_v1_products_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StreamReviewsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StreamReviewsRequest) ProtoMessage() {}
+
+func (x *StreamReviewsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_products_v1_products_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StreamReviewsRequest.ProtoReflect.Descriptor instead.
+func (*StreamReviewsRequest) Descriptor() ([]byte, []int) {
+	return file_proto_products_v1_products_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *StreamReviewsRequest) GetProductId() int64 {
+	if x != nil {
+		return x.ProductId
+	}
+	return 0
+}
+
 var File_proto_products_v1_products_proto protoreflect.FileDescriptor
 
 const file_proto_products_v1_products_proto_rawDesc = "" +
@@ -1208,14 +1252,18 @@ const file_proto_products_v1_products_proto_rawDesc = "" +
 	"\n" +
 	"product_id\x18\x01 \x01(\x03R\tproductId\x12\x1a\n" +
 	"\bquantity\x18\x02 \x01(\x05R\bquantity\x12\x14\n" +
-	"\x05price\x18\x03 \x01(\x03R\x05price2\xba\x06\n" +
+	"\x05price\x18\x03 \x01(\x03R\x05price\"5\n" +
+	"\x14StreamReviewsRequest\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\x03R\tproductId2\x93\a\n" +
 	"\x0eProductService\x12d\n" +
 	"\rCreateProduct\x12(.market.products.v1.CreateProductRequest\x1a).market.products.v1.CreateProductResponse\x12[\n" +
 	"\n" +
 	"GetProduct\x12%.market.products.v1.GetProductRequest\x1a&.market.products.v1.GetProductResponse\x12^\n" +
 	"\vSellProduct\x12&.market.products.v1.SellProductRequest\x1a'.market.products.v1.SellProductResponse\x12X\n" +
 	"\tAddReview\x12$.market.products.v1.AddReviewRequest\x1a%.market.products.v1.AddReviewResponse\x12^\n" +
-	"\vListReviews\x12&.market.products.v1.ListReviewsRequest\x1a'.market.products.v1.ListReviewsResponse\x12a\n" +
+	"\vListReviews\x12&.market.products.v1.ListReviewsRequest\x1a'.market.products.v1.ListReviewsResponse\x12W\n" +
+	"\rStreamReviews\x12(.market.products.v1.StreamReviewsRequest\x1a\x1a.market.products.v1.Review0\x01\x12a\n" +
 	"\fReserveStock\x12'.market.products.v1.ReserveStockRequest\x1a(.market.products.v1.ReserveStockResponse\x12s\n" +
 	"\x12ConfirmReservation\x12-.market.products.v1.ConfirmReservationRequest\x1a..market.products.v1.ConfirmReservationResponse\x12s\n" +
 	"\x12ReleaseReservation\x12-.market.products.v1.ReleaseReservationRequest\x1a..market.products.v1.ReleaseReservationResponseB-Z+market/contracts/gen/products/v1;productsv1b\x06proto3"
@@ -1232,7 +1280,7 @@ func file_proto_products_v1_products_proto_rawDescGZIP() []byte {
 	return file_proto_products_v1_products_proto_rawDescData
 }
 
-var file_proto_products_v1_products_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_proto_products_v1_products_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_proto_products_v1_products_proto_goTypes = []any{
 	(*CreateProductRequest)(nil),       // 0: market.products.v1.CreateProductRequest
 	(*CreateProductResponse)(nil),      // 1: market.products.v1.CreateProductResponse
@@ -1255,6 +1303,7 @@ var file_proto_products_v1_products_proto_goTypes = []any{
 	(*ReleaseReservationResponse)(nil), // 18: market.products.v1.ReleaseReservationResponse
 	(*Reservation)(nil),                // 19: market.products.v1.Reservation
 	(*ReservationLine)(nil),            // 20: market.products.v1.ReservationLine
+	(*StreamReviewsRequest)(nil),       // 21: market.products.v1.StreamReviewsRequest
 }
 var file_proto_products_v1_products_proto_depIdxs = []int32{
 	4,  // 0: market.products.v1.CreateProductResponse.product:type_name -> market.products.v1.Product
@@ -1269,19 +1318,21 @@ var file_proto_products_v1_products_proto_depIdxs = []int32{
 	5,  // 9: market.products.v1.ProductService.SellProduct:input_type -> market.products.v1.SellProductRequest
 	7,  // 10: market.products.v1.ProductService.AddReview:input_type -> market.products.v1.AddReviewRequest
 	9,  // 11: market.products.v1.ProductService.ListReviews:input_type -> market.products.v1.ListReviewsRequest
-	13, // 12: market.products.v1.ProductService.ReserveStock:input_type -> market.products.v1.ReserveStockRequest
-	15, // 13: market.products.v1.ProductService.ConfirmReservation:input_type -> market.products.v1.ConfirmReservationRequest
-	17, // 14: market.products.v1.ProductService.ReleaseReservation:input_type -> market.products.v1.ReleaseReservationRequest
-	1,  // 15: market.products.v1.ProductService.CreateProduct:output_type -> market.products.v1.CreateProductResponse
-	3,  // 16: market.products.v1.ProductService.GetProduct:output_type -> market.products.v1.GetProductResponse
-	6,  // 17: market.products.v1.ProductService.SellProduct:output_type -> market.products.v1.SellProductResponse
-	8,  // 18: market.products.v1.ProductService.AddReview:output_type -> market.products.v1.AddReviewResponse
-	10, // 19: market.products.v1.ProductService.ListReviews:output_type -> market.products.v1.ListReviewsResponse
-	14, // 20: market.products.v1.ProductService.ReserveStock:output_type -> market.products.v1.ReserveStockResponse
-	16, // 21: market.products.v1.ProductService.ConfirmReservation:output_type -> market.products.v1.ConfirmReservationResponse
-	18, // 22: market.products.v1.ProductService.ReleaseReservation:output_type -> market.products.v1.ReleaseReservationResponse
-	15, // [15:23] is the sub-list for method output_type
-	7,  // [7:15] is the sub-list for method input_type
+	21, // 12: market.products.v1.ProductService.StreamReviews:input_type -> market.products.v1.StreamReviewsRequest
+	13, // 13: market.products.v1.ProductService.ReserveStock:input_type -> market.products.v1.ReserveStockRequest
+	15, // 14: market.products.v1.ProductService.ConfirmReservation:input_type -> market.products.v1.ConfirmReservationRequest
+	17, // 15: market.products.v1.ProductService.ReleaseReservation:input_type -> market.products.v1.ReleaseReservationRequest
+	1,  // 16: market.products.v1.ProductService.CreateProduct:output_type -> market.products.v1.CreateProductResponse
+	3,  // 17: market.products.v1.ProductService.GetProduct:output_type -> market.products.v1.GetProductResponse
+	6,  // 18: market.products.v1.ProductService.SellProduct:output_type -> market.products.v1.SellProductResponse
+	8,  // 19: market.products.v1.ProductService.AddReview:output_type -> market.products.v1.AddReviewResponse
+	10, // 20: market.products.v1.ProductService.ListReviews:output_type -> market.products.v1.ListReviewsResponse
+	11, // 21: market.products.v1.ProductService.StreamReviews:output_type -> market.products.v1.Review
+	14, // 22: market.products.v1.ProductService.ReserveStock:output_type -> market.products.v1.ReserveStockResponse
+	16, // 23: market.products.v1.ProductService.ConfirmReservation:output_type -> market.products.v1.ConfirmReservationResponse
+	18, // 24: market.products.v1.ProductService.ReleaseReservation:output_type -> market.products.v1.ReleaseReservationResponse
+	16, // [16:25] is the sub-list for method output_type
+	7,  // [7:16] is the sub-list for method input_type
 	7,  // [7:7] is the sub-list for extension type_name
 	7,  // [7:7] is the sub-list for extension extendee
 	0,  // [0:7] is the sub-list for field type_name
@@ -1298,7 +1349,7 @@ func file_proto_products_v1_products_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_products_v1_products_proto_rawDesc), len(file_proto_products_v1_products_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   21,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
