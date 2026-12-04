@@ -32,3 +32,10 @@ where id = $1`, productID).Scan(&product.ID, &product.Name, &product.Price, &pro
 
 	return product, err
 }
+
+func (r *Postgres) CreateCustomer(ctx context.Context, customer *model.Customer) error {
+	return r.pool.QueryRow(ctx, `
+insert into customers (name)
+values ($1)
+returning id`, customer.Name).Scan(&customer.ID)
+}

@@ -9,7 +9,7 @@ import (
 )
 
 func TestCreateProductRejectsInvalidProduct(t *testing.T) {
-	market := marketservice.New(productRepositoryFake{})
+	market := marketservice.New(productRepositoryFake{}, customerRepositoryFake{})
 
 	err := market.CreateProduct(t.Context(), &model.Product{Price: 100})
 

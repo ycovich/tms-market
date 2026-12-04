@@ -6,3 +6,8 @@ type Product struct {
 	Price int64  `json:"price"`
 	Stock int    `json:"stock"`
 }
+
+type Customer struct {
+	ID   int64  `json:"id"`
+	Name string `json:"name"`
+}

@@ -15,3 +15,9 @@ func (productRepositoryFake) CreateProduct(context.Context, *model.Product) erro
 func (productRepositoryFake) ProductByID(context.Context, int64) (model.Product, error) {
 	return model.Product{}, nil
 }
+
+type customerRepositoryFake struct{}
+
+func (customerRepositoryFake) CreateCustomer(context.Context, *model.Customer) error {
+	return nil
+}

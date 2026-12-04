@@ -18,15 +18,21 @@ type Products interface {
 	ProductByID(ctx context.Context, productID int64) (model.Product, error)
 }
 
-type Handler struct {
-	products Products
+type Customers interface {
+	CreateCustomer(ctx context.Context, customer *model.Customer) error
 }
 
-func New(products Products) http.Handler {
-	handler := &Handler{products: products}
+type Handler struct {
+	products  Products
+	customers Customers
+}
+
+func New(products Products, customers Customers) http.Handler {
+	handler := &Handler{products: products, customers: customers}
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /products", handler.createProduct)
 	mux.HandleFunc("GET /products/{id}", handler.getProduct)
+	mux.HandleFunc("POST /customers", handler.createCustomer)
 	mux.HandleFunc("GET /healthz", func(writer http.ResponseWriter, _ *http.Request) {
 		writer.WriteHeader(http.StatusOK)
 	})
@@ -38,6 +44,10 @@ type productRequest struct {
 	Name  string `json:"name"`
 	Price int64  `json:"price"`
 	Stock int    `json:"stock"`
+}
+
+type customerRequest struct {
+	Name string `json:"name"`
 }
 
 func (h *Handler) createProduct(writer http.ResponseWriter, request *http.Request) {
@@ -71,6 +81,21 @@ func (h *Handler) getProduct(writer http.ResponseWriter, request *http.Request) 
 	writeJSON(writer, http.StatusOK, product)
 }
 
+func (h *Handler) createCustomer(writer http.ResponseWriter, request *http.Request) {
+	var body customerRequest
+	if !decode(writer, request, &body) {
+		return
+	}
+
+	customer := model.Customer{Name: body.Name}
+	if err := h.customers.CreateCustomer(request.Context(), &customer); err != nil {
+		writeServiceError(writer, err)
+		return
+	}
+
+	writeJSON(writer, http.StatusCreated, customer)
+}
+
 func decode(writer http.ResponseWriter, request *http.Request, target any) bool {
 	if request.Header.Get("Content-Type") != "application/json" {
 		writeError(writer, http.StatusUnsupportedMediaType, "content type must be application/json")
@@ -86,7 +111,7 @@ func decode(writer http.ResponseWriter, request *http.Request, target any) bool 
 
 func writeServiceError(writer http.ResponseWriter, err error) {
 	switch {
-	case errors.Is(err, service.ErrInvalidProduct):
+	case errors.Is(err, service.ErrInvalidProduct), errors.Is(err, service.ErrInvalidCustomer):
 		writeError(writer, http.StatusBadRequest, "invalid request")
 	case errors.Is(err, pgx.ErrNoRows):
 		writeError(writer, http.StatusNotFound, "not found")

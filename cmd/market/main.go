@@ -52,10 +52,11 @@ func run() error {
 		return err
 	}
 
-	market := service.New(repository.NewPostgres(pool))
+	storage := repository.NewPostgres(pool)
+	market := service.New(storage, storage)
 	server := &http.Server{
 		Addr:              address,
-		Handler:           httpapi.New(market),
+		Handler:           httpapi.New(market, market),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,
