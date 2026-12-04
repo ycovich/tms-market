@@ -1,0 +1,6 @@
+.idea
+bin
+deploy/.env
+coverage.out
+coverage.html
+go.work.sum
