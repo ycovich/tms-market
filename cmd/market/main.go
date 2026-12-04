@@ -10,9 +10,10 @@ import (
 	"syscall"
 	"time"
 
+	"market/internal/customers"
 	"market/internal/httpapi"
-	"market/internal/repository"
-	"market/internal/service"
+	"market/internal/orders"
+	"market/internal/products"
 	"market/internal/store"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -52,11 +53,13 @@ func run() error {
 		return err
 	}
 
-	storage := repository.NewPostgres(pool)
-	market := service.New(pool, storage, storage, storage)
+	productService := products.NewService(products.NewRepository(pool))
+	customerService := customers.NewService(customers.NewRepository(pool))
+	orderService := orders.NewService(pool, orders.NewRepository(), productService, customers.NewRepository(pool))
+
 	server := &http.Server{
 		Addr:              address,
-		Handler:           httpapi.New(market, market, market),
+		Handler:           httpapi.New(productService, customerService, orderService),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,

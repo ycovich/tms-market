@@ -6,24 +6,26 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
+	"strings"
 
-	"market/internal/model"
-	"market/internal/service"
+	"market/internal/customers"
+	"market/internal/orders"
+	"market/internal/products"
 
 	"github.com/jackc/pgx/v5"
 )
 
 type Products interface {
-	CreateProduct(ctx context.Context, product *model.Product) error
-	ProductByID(ctx context.Context, productID int64) (model.Product, error)
+	Create(ctx context.Context, product *products.Product) error
+	ByID(ctx context.Context, productID int64) (products.Product, error)
 }
 
 type Customers interface {
-	CreateCustomer(ctx context.Context, customer *model.Customer) error
+	Create(ctx context.Context, customer *customers.Customer) error
 }
 
 type Orders interface {
-	CreateOrder(ctx context.Context, customerID int64, lines []model.OrderLine) (model.Order, error)
+	Create(ctx context.Context, customerID int64, lines []orders.Line) (orders.Order, error)
 }
 
 type Handler struct {
@@ -71,10 +73,9 @@ func (h *Handler) createProduct(writer http.ResponseWriter, request *http.Reques
 	if !decode(writer, request, &body) {
 		return
 	}
-
-	product := model.Product{Name: body.Name, Price: body.Price, Stock: body.Stock}
-	if err := h.products.CreateProduct(request.Context(), &product); err != nil {
-		writeServiceError(writer, err)
+	product := products.Product{Name: body.Name, Price: body.Price, Stock: body.Stock}
+	if err := h.products.Create(request.Context(), &product); err != nil {
+		writeError(writer, err)
 		return
 	}
 
@@ -82,15 +83,15 @@ func (h *Handler) createProduct(writer http.ResponseWriter, request *http.Reques
 }
 
 func (h *Handler) getProduct(writer http.ResponseWriter, request *http.Request) {
-	productID, err := strconv.ParseInt(request.PathValue("id"), 10, 64)
-	if err != nil {
-		writeError(writer, http.StatusBadRequest, "invalid product id")
+	id, err := strconv.ParseInt(request.PathValue("id"), 10, 64)
+	if err != nil || id <= 0 {
+		writeErrorStatus(writer, http.StatusBadRequest, "invalid product id")
 		return
 	}
 
-	product, err := h.products.ProductByID(request.Context(), productID)
+	product, err := h.products.ByID(request.Context(), id)
 	if err != nil {
-		writeServiceError(writer, err)
+		writeError(writer, err)
 		return
 	}
 
@@ -102,10 +103,14 @@ func (h *Handler) createCustomer(writer http.ResponseWriter, request *http.Reque
 	if !decode(writer, request, &body) {
 		return
 	}
+	if strings.TrimSpace(body.Name) == "" {
+		writeErrorStatus(writer, http.StatusBadRequest, "invalid customer")
+		return
+	}
 
-	customer := model.Customer{Name: body.Name}
-	if err := h.customers.CreateCustomer(request.Context(), &customer); err != nil {
-		writeServiceError(writer, err)
+	customer := customers.Customer{Name: body.Name}
+	if err := h.customers.Create(request.Context(), &customer); err != nil {
+		writeError(writer, err)
 		return
 	}
 
@@ -118,14 +123,14 @@ func (h *Handler) createOrder(writer http.ResponseWriter, request *http.Request)
 		return
 	}
 
-	lines := make([]model.OrderLine, 0, len(body.Lines))
+	lines := make([]orders.Line, 0, len(body.Lines))
 	for _, line := range body.Lines {
-		lines = append(lines, model.OrderLine{ProductID: line.ProductID, Quantity: line.Quantity})
+		lines = append(lines, orders.Line{ProductID: line.ProductID, Quantity: line.Quantity})
 	}
 
-	order, err := h.orders.CreateOrder(request.Context(), body.CustomerID, lines)
+	order, err := h.orders.Create(request.Context(), body.CustomerID, lines)
 	if err != nil {
-		writeServiceError(writer, err)
+		writeError(writer, err)
 		return
 	}
 
@@ -134,25 +139,27 @@ func (h *Handler) createOrder(writer http.ResponseWriter, request *http.Request)
 
 func decode(writer http.ResponseWriter, request *http.Request, target any) bool {
 	if request.Header.Get("Content-Type") != "application/json" {
-		writeError(writer, http.StatusUnsupportedMediaType, "content type must be application/json")
+		writeErrorStatus(writer, http.StatusUnsupportedMediaType, "content type must be application/json")
 		return false
 	}
 	if err := json.NewDecoder(request.Body).Decode(target); err != nil {
-		writeError(writer, http.StatusBadRequest, "invalid JSON")
+		writeErrorStatus(writer, http.StatusBadRequest, "invalid JSON")
 		return false
 	}
 
 	return true
 }
 
-func writeServiceError(writer http.ResponseWriter, err error) {
+func writeError(writer http.ResponseWriter, err error) {
 	switch {
-	case errors.Is(err, service.ErrInvalidProduct), errors.Is(err, service.ErrInvalidCustomer), errors.Is(err, service.ErrInvalidOrder):
-		writeError(writer, http.StatusBadRequest, "invalid request")
 	case errors.Is(err, pgx.ErrNoRows):
-		writeError(writer, http.StatusNotFound, "not found")
+		writeErrorStatus(writer, http.StatusNotFound, "not found")
+	case errors.Is(err, products.ErrInvalid), errors.Is(err, customers.ErrInvalid), errors.Is(err, orders.ErrInvalid):
+		writeErrorStatus(writer, http.StatusBadRequest, "invalid request")
+	case strings.Contains(err.Error(), "stock"):
+		writeErrorStatus(writer, http.StatusConflict, "insufficient stock")
 	default:
-		writeError(writer, http.StatusInternalServerError, "internal error")
+		writeErrorStatus(writer, http.StatusInternalServerError, "internal error")
 	}
 }
 
@@ -162,6 +169,6 @@ func writeJSON(writer http.ResponseWriter, status int, value any) {
 	_ = json.NewEncoder(writer).Encode(value)
 }
 
-func writeError(writer http.ResponseWriter, status int, message string) {
+func writeErrorStatus(writer http.ResponseWriter, status int, message string) {
 	writeJSON(writer, status, map[string]string{"error": message})
 }
