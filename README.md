@@ -1,96 +1,92 @@
-# market
+# Market: от монолита к микросервисам
 
-Go monorepo, который показывает evolution из Git history:
+Это учебный интернет-магазин на Go. Его главная часть — не только итоговый код, но и история коммитов. По ней можно проследить, как одно приложение постепенно меняет архитектуру, не превращаясь перед этим в неуправляемый код.
 
-```text
-monolith → modular monolith → independent microservices
-```
-
-Final HEAD содержит только microservices. Monolith и modular-monolith stages остаются в предыдущих commits.
-
-## Структура
+Путь проекта выглядит так:
 
 ```text
-market/
-  contracts/                  standalone protobuf module
-  shared/                     narrow infrastructure module
-  services/
-    backoffice/               HTTP gateway
-    customers/                customers gRPC service
-    products/                 products, Redis, MongoDB, reservations
-    orders/                   distributed order workflow
-  deploy/
-  go.work
+слоистый монолит → модульный монолит → микросервисы
 ```
 
-Каждый domain service имеет собственные `go.mod`, `cmd`, `internal` layers, migrations, tests и PostgreSQL database. `backoffice` — исключение: это stateless HTTP gateway с `cmd`, gRPC clients и HTTP transport.
+## Как читать историю
 
-Services не импортируют код друг друга. Общими являются только:
-
-- `market/contracts` — versioned gRPC contracts;
-- `market/shared` — logger, PostgreSQL connection, migration runner и gRPC health helper.
-
-## История развития
-
-| Commit | Что меняется |
-|---|---|
-| `Initial market monolith` | один HTTP process, PostgreSQL и atomic order transaction |
-| `Introduce modular monolith` | products, customers и orders получают ownership и interfaces |
-| `Add gRPC contracts module` | `.proto` и generated code выделяются в отдельный module |
-| `Extract customers service` | первым из monolith выходит customers service |
-| `Extract products service with Redis and MongoDB` | products получает отдельный process, database, cache и reviews |
-| `Extract orders service` | orders переходит на gRPC clients к customers и products |
-| `Add backoffice gateway and service deployment` | внешний HTTP API переезжает в gateway, появляется Compose topology |
-| `Add stock reservation workflow` | distributed order использует additive migrations и reserve/confirm/release |
-| `Harden services and remove legacy runtime` | recovery, readiness, migration ledger, cleanup и final microservices-only HEAD |
-| `Polish configuration and money safety` | typed environment handling, checked totals и persistence mapping cleanup |
-| `Fix pending order persistence` | additive default migration и real PostgreSQL claim test |
+Начните с команды:
 
 ```sh
 git log --reverse --oneline
 ```
 
+### 1. Слоистый монолит
+
+Монолит с первого коммита разделён на модели, работу с базой, правила приложения и HTTP-обработчики. Следующие коммиты показывают его обычное развитие:
+
+- `Start layered market monolith` — каталог товаров;
+- `Add customers to layered monolith` — покупатели;
+- `Add atomic order placement` — оформление заказа одной транзакцией.
+
+На этом этапе приложение запускается одним процессом и использует одну базу PostgreSQL. При этом код уже аккуратно разделён по ответственности.
+
+### 2. Модульный монолит
+
+Коммит `Introduce modular monolith` не добавляет новую возможность. Он перегруппировывает тот же код по предметным областям: товары, покупатели и заказы.
+
+Приложение всё ещё запускается одним процессом, но у каждой области появляются свои модели, правила и работа с данными. Связи между областями проходят через небольшие интерфейсы.
+
+### 3. Микросервисы
+
+Дальше области по одной выходят из монолита:
+
+1. появляются общие gRPC-контракты;
+2. отдельно запускается сервис покупателей;
+3. затем — сервис товаров;
+4. затем — сервис заказов;
+5. внешний HTTP API переезжает в `backoffice`;
+6. простая транзакция заказа заменяется резервированием товара между сервисами;
+7. старый монолит удаляется, когда больше не нужен.
+
+Чтобы запустить старый этап, скопируйте хеш нужного коммита из журнала и выполните:
+
+```sh
+git switch --detach <хеш-коммита>
+```
+
+Вернуться к последней версии:
+
+```sh
+git switch main
+```
+
 ## Документация сервисного слоя
 
-| Пакет | Документация |
+Подробное поведение находится рядом с кодом каждого сервиса. Индекс ведёт к отдельным заметкам о возможностях.
+
+| Сервисный пакет | Документация |
 |---|---|
 | [`services/customers/internal/service`](services/customers/internal/service) | [`services/customers/internal/service/readme`](services/customers/internal/service/readme/README.md) |
 | [`services/products/internal/service`](services/products/internal/service) | [`services/products/internal/service/readme`](services/products/internal/service/readme/README.md) |
 | [`services/orders/internal/service`](services/orders/internal/service) | [`services/orders/internal/service/readme`](services/orders/internal/service/readme/README.md) |
 
-## Запуск
+## Что находится в последней версии
 
-```sh
-cp deploy/env.example deploy/.env
-make services-up
-curl localhost:8081/healthz
-curl localhost:8081/readyz
+```text
+клиент
+  │ HTTP
+  ▼
+backoffice
+  ├── customers ── PostgreSQL
+  ├── products  ── PostgreSQL + Redis + MongoDB
+  └── orders    ── PostgreSQL
 ```
 
-Deployment запускает:
+`backoffice` принимает обычные HTTP-запросы. Внутри системы он обращается к остальным сервисам по gRPC.
 
-- отдельные PostgreSQL databases для customers, products и orders;
-- Redis для product cache;
-- MongoDB для reviews;
-- customers, products и orders gRPC services;
-- backoffice HTTP gateway.
+- `customers` хранит покупателей;
+- `products` хранит товары и остатки в PostgreSQL, кеширует товары в Redis и сохраняет отзывы в MongoDB;
+- `orders` оформляет заказы и хранит их состояние;
+- `contracts` содержит описание сообщений и методов gRPC;
+- `shared` содержит небольшой общий код для подключения к PostgreSQL, миграций, журналирования и проверки состояния.
 
-Internal gRPC ports доступны только внутри Docker network. Plaintext transport и отсутствие authentication предназначены только для local teaching environment.
-
-## HTTP API
-
-- `POST /customers`;
-- `GET /customers/{id}`;
-- `POST /products`;
-- `GET /products/{id}`;
-- `POST /products/{id}/reviews`;
-- `GET /products/{id}/reviews?limit=20&offset=0`;
-- `POST /orders`;
-- `GET /orders/{id}`;
-- `GET /healthz`;
-- `GET /readyz`.
-
-Prices and totals are integer kopecks.
+Сервисы не импортируют внутренний код друг друга. У каждого сервиса свой модуль Go, своя база и свои миграции.
 
 ## Как оформляется заказ с резервом
 
@@ -109,14 +105,91 @@ Prices and totals are integer kopecks.
 
 [Оформление в `orders`](services/orders/internal/service/reserve_and_confirm.go) · [Транзакция в `products`](services/products/internal/repository/reservation.go)
 
-## Проверка
+## Быстрый запуск
+
+Нужен запущенный Docker с поддержкой Compose.
+
+```sh
+cp deploy/env.example deploy/.env
+make services-up
+curl localhost:8081/readyz
+```
+
+Ответ без ошибки означает, что все сервисы готовы принимать запросы. Первый запуск может занять несколько минут, потому что Docker собирает образы и загружает PostgreSQL, Redis и MongoDB.
+
+Остановить проект:
+
+```sh
+make services-down
+```
+
+Данные останутся в Docker-томах и будут доступны при следующем запуске.
+
+## Пример работы
+
+Создать покупателя:
+
+```sh
+curl -X POST localhost:8081/customers \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"Анна"}'
+```
+
+Создать товар стоимостью 500 копеек:
+
+```sh
+curl -X POST localhost:8081/products \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"Чай","price":500,"stock":10}'
+```
+
+Оформить заказ, подставив полученные идентификаторы покупателя и товара:
+
+```sh
+curl -X POST localhost:8081/orders \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "customer_id":1,
+    "idempotency_key":"order-demo-1",
+    "lines":[{"product_id":1,"quantity":2}]
+  }'
+```
+
+Цена товара и сумма заказа всегда передаются в копейках, без дробной части.
+
+## HTTP API
+
+| Метод | Путь | Назначение |
+|---|---|---|
+| `POST` | `/customers` | создать покупателя |
+| `GET` | `/customers/{id}` | получить покупателя |
+| `POST` | `/products` | создать товар |
+| `GET` | `/products/{id}` | получить товар |
+| `POST` | `/products/{id}/reviews` | добавить отзыв |
+| `GET` | `/products/{id}/reviews` | получить отзывы |
+| `POST` | `/orders` | оформить заказ |
+| `GET` | `/orders/{id}` | получить заказ |
+| `GET` | `/healthz` | проверить, что `backoffice` запущен |
+| `GET` | `/readyz` | проверить связь со всеми сервисами |
+
+## Проверка проекта
+
+Быстрые тесты всех модулей:
 
 ```sh
 make test
-make test-integration
-make build
-make generate-proto
-docker compose -f deploy/compose.services.yaml config --quiet
 ```
 
-`make test` runs every module with `GOWORK=off`. `make test-integration` verifies migration adoption and reservation cleanup against real PostgreSQL. Boundary test in `shared/architecture` rejects cross-service imports.
+Интеграционные тесты сами поднимают временный PostgreSQL через Docker:
+
+```sh
+make test-integration
+```
+
+Сборка всех четырёх программ:
+
+```sh
+make build
+```
+
+Проверка правил границ находится в `shared/architecture`: тест завершится ошибкой, если один сервис начнёт импортировать внутренний код другого.
