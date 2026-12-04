@@ -9,9 +9,7 @@ import (
 )
 
 func TestCreateCustomerRejectsBlankName(t *testing.T) {
-	market := marketservice.New(productRepositoryFake{}, customerRepositoryFake{})
-
-	err := market.CreateCustomer(t.Context(), &model.Customer{})
+	err := newTestService().CreateCustomer(t.Context(), &model.Customer{})
 
 	if !errors.Is(err, marketservice.ErrInvalidCustomer) {
 		t.Fatalf("expected invalid customer error, got %v", err)

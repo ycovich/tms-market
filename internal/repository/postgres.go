@@ -5,6 +5,7 @@ import (
 
 	"market/internal/model"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -33,9 +34,44 @@ where id = $1`, productID).Scan(&product.ID, &product.Name, &product.Price, &pro
 	return product, err
 }
 
+func (r *Postgres) SellProduct(ctx context.Context, tx pgx.Tx, productID int64, quantity int) (int64, error) {
+	var price int64
+	err := tx.QueryRow(ctx, `
+update products
+set stock = stock - $2
+where id = $1 and stock >= $2
+returning price`, productID, quantity).Scan(&price)
+
+	return price, err
+}
+
 func (r *Postgres) CreateCustomer(ctx context.Context, customer *model.Customer) error {
 	return r.pool.QueryRow(ctx, `
 insert into customers (name)
 values ($1)
 returning id`, customer.Name).Scan(&customer.ID)
+}
+
+func (r *Postgres) CustomerExists(ctx context.Context, tx pgx.Tx, customerID int64) error {
+	var id int64
+	return tx.QueryRow(ctx, `select id from customers where id = $1 for share`, customerID).Scan(&id)
+}
+
+func (r *Postgres) CreateOrder(ctx context.Context, tx pgx.Tx, order *model.Order) error {
+	if err := tx.QueryRow(ctx, `
+insert into orders (customer_id, total)
+values ($1, $2)
+returning id`, order.CustomerID, order.Total).Scan(&order.ID); err != nil {
+		return err
+	}
+
+	for _, line := range order.Lines {
+		if _, err := tx.Exec(ctx, `
+insert into order_items (order_id, product_id, quantity, price)
+values ($1, $2, $3, $4)`, order.ID, line.ProductID, line.Quantity, line.Price); err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
