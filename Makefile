@@ -10,6 +10,7 @@ test-integration:
 	set -e; for module in shared services/products services/orders; do (cd $$module && GOWORK=off go test -tags=integration -count=1 ./...); done
 
 build:
+	mkdir -p bin
 	set -e; for service in customers products orders backoffice; do (cd services/$$service && GOWORK=off go build -trimpath -o ../../bin/$$service ./cmd/$$service); done
 
 services-up:

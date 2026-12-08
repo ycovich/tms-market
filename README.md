@@ -108,6 +108,10 @@ backoffice
 
 [Оформление в `orders`](services/orders/internal/service/reserve_and_confirm.go) · [Транзакция в `products`](services/products/internal/repository/reservation.go)
 
+## Требования
+
+Для полного локального запуска нужны Docker и Compose v2. Для сборки и тестов вне контейнеров нужен Go 1.25. `protoc` и Go-плагины требуются только для повторной генерации уже сохранённого gRPC-кода; проверенные версии перечислены в [`contracts/README.md`](contracts/README.md).
+
 ## Быстрый запуск
 
 Нужен запущенный Docker с поддержкой Compose.

@@ -1,9 +1,13 @@
-# contracts
+# Контракты
 
-`market/contracts` — отдельный Go module с versioned gRPC contracts.
+`market/contracts` — отдельный Go-модуль с версионированными контрактами gRPC.
+
+Из корня репозитория:
 
 ```sh
 make generate-proto
 ```
 
-Здесь нет database code, business models или service implementation. Generated Go code используется всеми services.
+Сохранённые файлы сгенерированы `protoc v7.36.1`, `protoc-gen-go v1.36.10` и `protoc-gen-go-grpc v1.5.1`. Target использует программы из `PATH`, поэтому перед повторной генерацией версии нужно проверить явно.
+
+Здесь нет кода базы данных, бизнес-моделей или реализаций сервисов. Сгенерированный Go-код используют все сервисы.
