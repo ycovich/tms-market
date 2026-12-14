@@ -60,4 +60,32 @@ func TestExpiredCleanupDoesNotReleaseReopenedReservation(t *testing.T) {
 	current, err := repository.ByID(t.Context(), product.ID)
 	require.NoError(t, err)
 	require.Equal(t, 8, current.Stock)
+	t.Run("concurrent retries renew the same hold", func(t *testing.T) {
+		_, err := pool.Exec(t.Context(), `update stock_reservations
+set expires_at = now() - interval '1 minute' where id = $1`, reservation.ID)
+		require.NoError(t, err)
+
+		first, second := reservation, reservation
+		first.ExpiresAt = time.Now().UTC().Truncate(time.Microsecond).Add(time.Minute)
+		second.ExpiresAt = first.ExpiresAt.Add(time.Minute)
+		results := make(chan error, 2)
+		go func() { results <- repository.Reopen(t.Context(), &first) }()
+		go func() { results <- repository.Reopen(t.Context(), &second) }()
+		firstErr, secondErr := <-results, <-results
+		require.NoError(t, firstErr)
+		require.NoError(t, secondErr)
+		require.Equal(t, "pending", first.Status)
+		require.Equal(t, "pending", second.Status)
+		require.True(t, first.ExpiresAt.Equal(second.ExpiresAt))
+		require.Equal(t, first.Lines, second.Lines)
+
+		require.NoError(t, repository.Confirm(t.Context(), reservation.ID))
+		productIDs, err := repository.ReleaseExpired(t.Context(), reservation.ID)
+		require.NoError(t, err)
+		require.Empty(t, productIDs)
+		product, err := repository.ByID(t.Context(), product.ID)
+		require.NoError(t, err)
+		require.Equal(t, 8, product.Stock)
+	})
+
 }

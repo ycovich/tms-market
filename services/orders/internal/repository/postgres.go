@@ -121,7 +121,8 @@ from orders where id = $1`, id).Scan(
 	}
 	order.Lines, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (model.Line, error) {
 		var line model.Line
-		return line, row.Scan(&line.ProductID, &line.Quantity, &line.Price)
+		err := row.Scan(&line.ProductID, &line.Quantity, &line.Price)
+		return line, err
 	})
 	return order, err
 }

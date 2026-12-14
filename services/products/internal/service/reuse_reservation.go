@@ -17,13 +17,7 @@ func (s *Service) reuseReservation(ctx context.Context, existing model.Reservati
 	if existing.Status == "pending" && time.Now().UTC().Before(existing.ExpiresAt) {
 		return existing, nil
 	}
-	if existing.Status == "pending" {
-		if err := s.Release(ctx, existing.ID); err != nil {
-			return model.Reservation{}, err
-		}
-		existing.Status = "released"
-	}
-	if existing.Status != "released" {
+	if existing.Status != "pending" && existing.Status != "released" {
 		return model.Reservation{}, ErrInvalid
 	}
 
@@ -31,7 +25,6 @@ func (s *Service) reuseReservation(ctx context.Context, existing model.Reservati
 	if err := s.products.Reopen(ctx, &existing); err != nil {
 		return model.Reservation{}, err
 	}
-	existing.Status = "pending"
 	for _, line := range existing.Lines {
 		s.cache.Delete(ctx, line.ProductID)
 	}

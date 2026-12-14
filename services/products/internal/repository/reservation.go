@@ -46,27 +46,34 @@ values ($1, $2, $3, $4)`, reservation.ID, line.ProductID, line.Quantity, line.Pr
 
 func (r Postgres) ReservationByKey(ctx context.Context, key string) (model.Reservation, error) {
 	var reservation model.Reservation
-	if err := r.pool.QueryRow(ctx, `
+	err := r.pool.QueryRow(ctx, `
 select id::text, idempotency_key, request_hash, expires_at, status
 from stock_reservations
-where idempotency_key = $1`, key).Scan(&reservation.ID, &reservation.Key, &reservation.RequestHash, &reservation.ExpiresAt, &reservation.Status); err != nil {
-		return reservation, err
-	}
-
-	rows, err := r.pool.Query(ctx, `
-select product_id, quantity, price
-from stock_reservation_items
-where reservation_id = $1
-order by product_id`, reservation.ID)
+where idempotency_key = $1`, key).Scan(&reservation.ID, &reservation.Key, &reservation.RequestHash, &reservation.ExpiresAt, &reservation.Status)
 	if err != nil {
 		return reservation, err
 	}
-	reservation.Lines, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (model.ReservationLine, error) {
-		var line model.ReservationLine
-		return line, row.Scan(&line.ProductID, &line.Quantity, &line.Price)
-	})
 
+	reservation.Lines, err = reservationLines(ctx, r.pool, reservation.ID)
 	return reservation, err
+}
+
+func reservationLines(ctx context.Context, db interface {
+	Query(context.Context, string, ...any) (pgx.Rows, error)
+}, id string) ([]model.ReservationLine, error) {
+	rows, err := db.Query(ctx, `
+select product_id, quantity, price
+from stock_reservation_items
+where reservation_id = $1
+order by product_id`, id)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (model.ReservationLine, error) {
+		var line model.ReservationLine
+		err := row.Scan(&line.ProductID, &line.Quantity, &line.Price)
+		return line, err
+	})
 }
 
 func (r Postgres) Confirm(ctx context.Context, reservationID string) error {
@@ -113,24 +120,14 @@ where id = $1
 for update`, reservationID).Scan(&state, &expired); err != nil {
 			return err
 		}
-		if state == "released" {
+		if state == "released" || (expiredOnly && (state != "pending" || !expired)) {
 			return nil
 		}
 		if state != "pending" {
 			return pgx.ErrNoRows
 		}
-		if expiredOnly && !expired {
-			return nil
-		}
 
-		rows, err := tx.Query(ctx, `select product_id, quantity from stock_reservation_items where reservation_id = $1 order by product_id`, reservationID)
-		if err != nil {
-			return err
-		}
-		lines, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (model.ReservationLine, error) {
-			var line model.ReservationLine
-			return line, row.Scan(&line.ProductID, &line.Quantity)
-		})
+		lines, err := reservationLines(ctx, tx, reservationID)
 		if err != nil {
 			return err
 		}
@@ -160,48 +157,72 @@ limit 100`)
 	}
 	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (string, error) {
 		var id string
-		return id, row.Scan(&id)
+		err := row.Scan(&id)
+		return id, err
 	})
 }
 
 func (r Postgres) Reopen(ctx context.Context, reservation *model.Reservation) error {
-	return pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
-		var status string
+	nextExpiry := reservation.ExpiresAt
+	current := *reservation
+	err := pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		var expired bool
 		if err := tx.QueryRow(ctx, `
-select status
+select status, expires_at, expires_at <= now()
 from stock_reservations
 where id = $1
-for update`, reservation.ID).Scan(&status); err != nil {
+for update`, reservation.ID).Scan(&current.Status, &current.ExpiresAt, &expired); err != nil {
 			return err
 		}
-		if status != "released" {
-			return pgx.ErrNoRows
+		var err error
+		current.Lines, err = reservationLines(ctx, tx, current.ID)
+		if err != nil {
+			return err
 		}
 
-		for i := range reservation.Lines {
-			line := &reservation.Lines[i]
-			if err := tx.QueryRow(ctx, `
+		switch current.Status {
+		case "confirmed":
+			return nil
+		case "pending":
+			if !expired {
+				return nil
+			}
+		case "released":
+			for i := range current.Lines {
+				line := &current.Lines[i]
+				if err := tx.QueryRow(ctx, `
 update products
 set stock = stock - $2
 where id = $1 and stock >= $2
 returning price`, line.ProductID, line.Quantity).Scan(&line.Price); err != nil {
-				if err == pgx.ErrNoRows {
-					return model.ErrInsufficientStock
+					if err == pgx.ErrNoRows {
+						return model.ErrInsufficientStock
+					}
+					return err
 				}
-				return err
-			}
-			if _, err := tx.Exec(ctx, `
+				if _, err := tx.Exec(ctx, `
 update stock_reservation_items
 set price = $3
-where reservation_id = $1 and product_id = $2`, reservation.ID, line.ProductID, line.Price); err != nil {
-				return err
+where reservation_id = $1 and product_id = $2`, current.ID, line.ProductID, line.Price); err != nil {
+					return err
+				}
 			}
+		default:
+			return pgx.ErrNoRows
 		}
 
-		_, err := tx.Exec(ctx, `
+		if _, err := tx.Exec(ctx, `
 update stock_reservations
 set status = 'pending', expires_at = $2
-where id = $1`, reservation.ID, reservation.ExpiresAt)
-		return err
+where id = $1`, current.ID, nextExpiry); err != nil {
+			return err
+		}
+		current.Status = "pending"
+		current.ExpiresAt = nextExpiry
+		return nil
 	})
+	if err == nil {
+		*reservation = current
+	}
+	return err
 }
