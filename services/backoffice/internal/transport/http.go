@@ -1,20 +1,27 @@
 package transport
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
-	customersv1 "market/contracts/gen/customers/v1"
-	ordersv1 "market/contracts/gen/orders/v1"
-	productsv1 "market/contracts/gen/products/v1"
+	"io"
 	"net/http"
 	"strconv"
 	"time"
+
+	customersv1 "market/contracts/gen/customers/v1"
+	ordersv1 "market/contracts/gen/orders/v1"
+	productsv1 "market/contracts/gen/products/v1"
+
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
-const streamErrorTrailer = "X-Stream-Error"
+const (
+	streamErrorTrailer = "X-Stream-Error"
+	maxJSONBodyBytes   = 1 << 20
+)
 
 type Customers interface {
 	Create(context.Context, string) (*customersv1.Customer, error)
@@ -123,14 +130,28 @@ func (h *Handler) reviews(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	limit, err := strconv.Atoi(r.URL.Query().Get("limit"))
-	if err != nil || limit == 0 {
-		limit = 20
+	query := r.URL.Query()
+	limit := int64(20)
+	if raw := query.Get("limit"); raw != "" {
+		parsed, err := strconv.ParseInt(raw, 10, 32)
+		if err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid limit"})
+			return
+		}
+		if parsed != 0 {
+			limit = parsed
+		}
 	}
-	offset, err := strconv.ParseInt(r.URL.Query().Get("offset"), 10, 64)
-	if err != nil {
-		offset = 0
+	var offset int64
+	if raw := query.Get("offset"); raw != "" {
+		parsed, err := strconv.ParseInt(raw, 10, 64)
+		if err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid offset"})
+			return
+		}
+		offset = parsed
 	}
+
 	value, total, err := h.products.Reviews(r.Context(), id, int32(limit), offset)
 	writeResult(w, http.StatusOK, map[string]any{"reviews": value, "total": total}, err)
 }
@@ -221,8 +242,14 @@ func (h *Handler) order(w http.ResponseWriter, r *http.Request) {
 	writeResult(w, http.StatusOK, value, err)
 }
 func decode(w http.ResponseWriter, r *http.Request, target any) bool {
-	if err := json.NewDecoder(r.Body).Decode(target); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON"})
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxJSONBodyBytes))
+	var tooLarge *http.MaxBytesError
+	if errors.As(err, &tooLarge) {
+		writeJSON(w, http.StatusRequestEntityTooLarge, map[string]string{"error": "request body too large"})
+		return false
+	}
+	if err != nil || bytes.Equal(bytes.TrimSpace(body), []byte("null")) || json.Unmarshal(body, target) != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "expected a single JSON object"})
 		return false
 	}
 	return true
