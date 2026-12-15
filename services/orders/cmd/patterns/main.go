@@ -29,8 +29,13 @@ func run(out io.Writer) error {
 	return printReceipt(out, "15 руб. от 100 руб.", subtotal, fifteenOffFromHundred)
 }
 
-func printReceipt(out io.Writer, coupon string, subtotal int64,
-	discount func(int64) int64) error {
+func printReceipt(
+	out io.Writer,
+	coupon string,
+	subtotal int64,
+	discount func(int64) int64,
+) error {
+
 	total := subtotal - discount(subtotal)
 	_, err := fmt.Fprintf(out, "%s · к оплате %d.%02d руб.\n", coupon, total/100, total%100)
 	return err
